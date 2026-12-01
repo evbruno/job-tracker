@@ -1079,7 +1079,7 @@ defmodule TrackMyJobEx.JobApplicationsTest do
                recruiter: nil,
                tags: [],
                archived: :active,
-               sort: "created",
+               sort: "start_date",
                direction: "desc"
              }
 
@@ -1089,10 +1089,14 @@ defmodule TrackMyJobEx.JobApplicationsTest do
   end
 
   describe "list_applications_filtered/2 sorting" do
-    test "defaults to created date, newest first", %{scope: scope} do
+    test "defaults to start date, latest first", %{scope: scope} do
       oldest = application_for(scope, "Oldest", "Acme Corp")
       middle = application_for(scope, "Middle", "Acme Corp")
       newest = application_for(scope, "Newest", "Acme Corp")
+
+      set_start_date(oldest, ~D[2026-01-01])
+      set_start_date(middle, ~D[2026-01-02])
+      set_start_date(newest, ~D[2026-01-03])
 
       set_timestamps(oldest, ~U[2026-01-01 00:00:00Z], ~U[2026-01-05 00:00:00Z])
       set_timestamps(middle, ~U[2026-01-02 00:00:00Z], ~U[2026-01-04 00:00:00Z])
@@ -1110,6 +1114,37 @@ defmodule TrackMyJobEx.JobApplicationsTest do
                newest.id,
                middle.id,
                oldest.id
+             ]
+
+      no_start_date = application_for(scope, "No start date", "Acme Corp")
+
+      assert application_ids(scope, %{}) == [
+               newest.id,
+               middle.id,
+               oldest.id,
+               no_start_date.id
+             ]
+    end
+
+    test "sorts by start date in both directions", %{scope: scope} do
+      first = application_for(scope, "First", "Acme Corp")
+      second = application_for(scope, "Second", "Acme Corp")
+      third = application_for(scope, "Third", "Acme Corp")
+
+      set_start_date(first, ~D[2026-01-01])
+      set_start_date(second, ~D[2026-01-03])
+      set_start_date(third, ~D[2026-01-02])
+
+      assert application_ids(scope, %{"sort" => "start_date", "direction" => "desc"}) == [
+               second.id,
+               third.id,
+               first.id
+             ]
+
+      assert application_ids(scope, %{"sort" => "start_date", "direction" => "asc"}) == [
+               first.id,
+               third.id,
+               second.id
              ]
     end
 
@@ -1262,6 +1297,13 @@ defmodule TrackMyJobEx.JobApplicationsTest do
   defp set_timestamps(application, inserted_at, updated_at) do
     from(a in JobApplication, where: a.id == ^application.id)
     |> Repo.update_all(set: [inserted_at: inserted_at, updated_at: updated_at])
+
+    :ok
+  end
+
+  defp set_start_date(application, start_date) do
+    from(a in JobApplication, where: a.id == ^application.id)
+    |> Repo.update_all(set: [start_date: start_date])
 
     :ok
   end

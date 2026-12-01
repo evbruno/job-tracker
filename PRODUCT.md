@@ -202,10 +202,11 @@ Requirements:
 - Filter by recruiter.
 - Filter by tags.
 - Search by position or company.
-- Sort by creation date and last update.
+- Sort by start date, creation date, and last update.
 
 Behavior:
-- Default sort: most recently created first.
+- Default sort: latest start date first. Applications without a start date
+  follow dated applications when sorting descending.
 - Sort direction can be toggled (ascending/descending) for each sort field.
 - Search is case-insensitive and matches partial text in position title or company name. SQLite has no `ILIKE`: use `LIKE` or `lower()`. Case-insensitivity is only guaranteed for ASCII characters, which is acceptable for the initial version.
 - Multiple filters combine with AND (e.g. status AND company AND tag).

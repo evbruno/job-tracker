@@ -7,12 +7,12 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 19 — Timezone-aware Application Timestamps.
-- **Current task group:** Phase 19 implementation and verification.
-- **Next task:** Complete Phase 19 and run `mix precommit`.
-- **Overall status:** Phases 1–18 complete; Phase 19 in progress.
-- **Verification:** `mix precommit` passes with 364 tests.
-- **Last commit:** Phase 16: Refresh README Screenshot.
+- **Current phase:** Phase 20 — Default Application Sort by Start Date.
+- **Current task group:** Phase 20 complete.
+- **Next task:** Await review of Phase 20.
+- **Overall status:** Phases 1–20 complete.
+- **Verification:** `mix precommit` passes with 374 tests.
+- **Last commit:** Phase 19: Render application timestamps in user timezone.
 
 Phase 16 shifts the interface palette to evergreen and amber, updates all
 default Heroicons to solid 24px, and keeps explicit outline/mini variants
@@ -242,7 +242,7 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 ## Next Actions
 
-1. Complete and verify Phase 19 — Timezone-aware Application Timestamps.
+1. Await review of Phase 20 — Default Application Sort by Start Date.
 2. Operator: provision DNS/TLS, the persistent volume, and production secrets.
 3. Operator: connect monitoring/log aggregation and schedule encrypted off-site
    backups; run a restore drill.
@@ -258,6 +258,17 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-01
+
+- **Done:** Phase 20 — made Start Date the default application-list sort,
+  descending, while retaining Created Date and Last Updated as alternate sort
+  fields. Applications without a start date sort after dated applications.
+- **Verification:** `mix precommit` passes with 374 tests.
+- **Assumptions:** Kept created-date sorting available as an explicit option;
+  Start Date defaults to descending.
+- **Blockers:** None.
+- **Next:** Await review of Phase 20.
 
 ### 2026-12-01
 

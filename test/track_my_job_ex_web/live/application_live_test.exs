@@ -1134,19 +1134,24 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
   end
 
   describe "index sorting" do
-    test "sorts by created date and toggles direction", %{conn: conn} do
+    test "defaults to start date and toggles direction", %{conn: conn} do
       user = user_fixture()
       scope = Scope.for_user(user)
 
       oldest = application_fixture(scope, %{position: "Oldest"})
       middle = application_fixture(scope, %{position: "Middle"})
       newest = application_fixture(scope, %{position: "Newest"})
+      set_application_start_date(oldest, ~D[2026-01-01])
+      set_application_start_date(middle, ~D[2026-01-02])
+      set_application_start_date(newest, ~D[2026-01-03])
 
       set_application_timestamps(oldest, ~U[2026-01-01 00:00:00Z], ~U[2026-01-01 00:00:00Z])
       set_application_timestamps(middle, ~U[2026-01-02 00:00:00Z], ~U[2026-01-02 00:00:00Z])
       set_application_timestamps(newest, ~U[2026-01-03 00:00:00Z], ~U[2026-01-03 00:00:00Z])
 
       {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/applications")
+
+      assert has_element?(view, "#filter-sort option[value='start_date'][selected]")
 
       assert index_ids(view) == [
                "applications-#{newest.id}",
@@ -1189,6 +1194,23 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
       )
 
       assert index_ids(view) == ["applications-#{second.id}", "applications-#{first.id}"]
+    end
+
+    test "keeps created date as an alternate sort field", %{conn: conn} do
+      user = user_fixture()
+      scope = Scope.for_user(user)
+      old = application_fixture(scope, %{position: "Old"})
+      new = application_fixture(scope, %{position: "New"})
+
+      set_application_timestamps(old, ~U[2026-01-01 00:00:00Z], ~U[2026-01-01 00:00:00Z])
+      set_application_timestamps(new, ~U[2026-01-02 00:00:00Z], ~U[2026-01-02 00:00:00Z])
+
+      {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/applications")
+
+      view |> form("#application-filters", %{"sort" => "created"}) |> render_change()
+      assert_patch(view, ~p"/applications?sort=created")
+      assert has_element?(view, "#filter-sort option[value='created'][selected]")
+      assert index_ids(view) == ["applications-#{new.id}", "applications-#{old.id}"]
     end
   end
 
@@ -1277,6 +1299,13 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
   defp set_application_timestamps(application, inserted_at, updated_at) do
     from(a in JobApplication, where: a.id == ^application.id)
     |> Repo.update_all(set: [inserted_at: inserted_at, updated_at: updated_at])
+
+    :ok
+  end
+
+  defp set_application_start_date(application, start_date) do
+    from(a in JobApplication, where: a.id == ^application.id)
+    |> Repo.update_all(set: [start_date: start_date])
 
     :ok
   end

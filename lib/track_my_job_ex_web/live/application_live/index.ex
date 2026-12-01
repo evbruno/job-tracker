@@ -193,7 +193,7 @@ defmodule TrackMyJobExWeb.ApplicationLive.Index do
   defp put_query_param(params, _key, []), do: params
   defp put_query_param(params, key, value), do: Map.put(params, key, value)
 
-  defp sort_query_value("created"), do: nil
+  defp sort_query_value("start_date"), do: nil
   defp sort_query_value(sort), do: sort
 
   defp direction_query_value("desc"), do: nil
@@ -205,6 +205,8 @@ defmodule TrackMyJobExWeb.ApplicationLive.Index do
   defp opposite_direction("asc"), do: "desc"
   defp opposite_direction(_direction), do: "asc"
 
+  defp direction_label(%{sort: "start_date", direction: "asc"}), do: "Earliest start date first"
+  defp direction_label(%{sort: "start_date"}), do: "Latest start date first"
   defp direction_label(%{sort: "updated", direction: "asc"}), do: "Least recently updated"
   defp direction_label(%{sort: "updated"}), do: "Recently updated"
   defp direction_label(%{direction: "asc"}), do: "Oldest first"

@@ -2,14 +2,35 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 19 — Timezone-aware Application Timestamps
+**Current phase:** Phase 20 — Default Application Sort by Start Date
 
-**Overall status:** Phases 1–18 complete; Phase 19 adds timezone-aware
-application-list timestamps.
+**Overall status:** Phases 1–19 complete; Phase 20 changes the default
+application-list sorting field to start date.
 
-**Current milestone:** Phase 19 — Timezone-aware application timestamps.
+**Current milestone:** Phase 20 — Default application sort by start date.
 
-**Current task group:** Phase 19, implementation and verification.
+**Current task group:** Phase 20, implementation and verification.
+
+---
+
+## Phase 20 — Default Application Sort by Start Date
+
+- [x] Make start date the default application-list sort field, descending.
+- [x] Keep created date and last updated as alternate sort fields.
+- [x] Add context and LiveView coverage; update product/session documentation.
+- [x] Run `mix precommit`.
+
+**Acceptance criteria:**
+- The list defaults to latest start date first.
+- Applications without a start date follow dated applications in descending
+  order.
+- Existing alternate sort fields continue to work.
+- `mix precommit` passes.
+
+**Completion notes:** Start date is the default sort and remains first in the
+sort selector; created date and last updated remain available. Both sort
+directions are supported. The descending default puts applications without a
+start date after dated applications. `mix precommit` passes with 374 tests.
 
 ---
 

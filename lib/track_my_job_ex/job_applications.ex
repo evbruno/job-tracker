@@ -26,7 +26,7 @@ defmodule TrackMyJobEx.JobApplications do
   alias TrackMyJobEx.Tags.Tag
 
   @page_size 25
-  @sort_fields ~w(created updated)
+  @sort_fields ~w(start_date created updated)
   @sort_directions ~w(asc desc)
 
   ## Statuses (shared, read-only)
@@ -116,7 +116,7 @@ defmodule TrackMyJobEx.JobApplications do
     * `"company"` - exact company name, matched case-insensitively
     * `"recruiter"` - exact recruiter name, matched case-insensitively
     * `"tags"` - tag ids as a list or comma-separated string; all must be linked
-    * `"sort"` - `"created"` (default) or `"updated"`
+    * `"sort"` - `"start_date"` (default), `"created"`, or `"updated"`
     * `"direction"` - `"desc"` (default) or `"asc"`
     * `"page"` - 1-based page number
 
@@ -159,7 +159,7 @@ defmodule TrackMyJobEx.JobApplications do
   Normalizes listing parameters into the filter map used by
   `list_applications_filtered/2`.
 
-  Unknown values fall back to the defaults (no filter, created date, descending).
+   Unknown values fall back to the defaults (no filter, start date, descending).
   Tag ids that do not belong to the scope are dropped.
   """
   def normalize_filters(%Scope{} = scope, params) when is_map(params) do
@@ -834,6 +834,14 @@ defmodule TrackMyJobEx.JobApplications do
     order_by(query, [application], desc: application.inserted_at, desc: application.id)
   end
 
+  defp order_by_sort(query, "start_date", "asc") do
+    order_by(query, [application], asc: application.start_date, asc: application.id)
+  end
+
+  defp order_by_sort(query, "start_date", _direction) do
+    order_by(query, [application], desc: application.start_date, desc: application.id)
+  end
+
   defp order_by_sort(query, "updated", "asc") do
     order_by(query, [application], asc: application.updated_at, asc: application.id)
   end
@@ -907,10 +915,10 @@ defmodule TrackMyJobEx.JobApplications do
 
   defp normalize_sort(value) when is_binary(value) do
     value = value |> String.trim() |> String.downcase()
-    if value in @sort_fields, do: value, else: "created"
+    if value in @sort_fields, do: value, else: "start_date"
   end
 
-  defp normalize_sort(_value), do: "created"
+  defp normalize_sort(_value), do: "start_date"
 
   defp normalize_direction(value) when is_binary(value) do
     value = value |> String.trim() |> String.downcase()

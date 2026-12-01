@@ -79,7 +79,11 @@
           name="sort"
           id="filter-sort"
           label="Sort by"
-          options={[{"Created date", "created"}, {"Last updated", "updated"}]}
+          options={[
+            {"Start date", "start_date"},
+            {"Created date", "created"},
+            {"Last updated", "updated"}
+          ]}
           value={@filters.sort}
         />
       </div>
