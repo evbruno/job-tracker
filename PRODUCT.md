@@ -49,6 +49,8 @@ A job application represents an opportunity at a particular company.
 Fields:
 - Position/title (required, max 255 characters).
 - Job description (max 20,000 characters).
+- Benefits and perks (optional plain text), for notes such as PTO and provided
+  equipment.
 - Job posting URL (must be a valid `http`/`https` URL when present).
 - Company name (required, plain text, max 255 characters).
 - Recruiter name (optional, plain text, max 255 characters).
@@ -467,6 +469,7 @@ The MVP is successful when a user can:
 | MCP deletes | Hard delete, explicit single id, marked destructive |
 | `updated_at` changes on | Field edits, status changes, tag changes |
 | Budget range | Optional minimum and maximum in whole units; minimum <= maximum when both are present |
+| Application benefits and perks | Optional plain text, trimmed; blank values are stored as `NULL` |
 | Application start date | Optional date for previously applied opportunities |
 | Ghosted status | Predefined status for applications with no reply |
 | Application archiving | Reversible soft delete; hidden by default; filter to show archived |

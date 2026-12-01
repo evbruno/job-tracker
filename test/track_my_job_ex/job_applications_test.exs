@@ -65,6 +65,7 @@ defmodule TrackMyJobEx.JobApplicationsTest do
       attrs = %{
         position: "  Senior Engineer  ",
         description: "Build things.",
+        benefits: "  25 days PTO; laptop provided  ",
         job_posting_url: "https://example.com/jobs/1",
         company_name: "  Acme Corp  ",
         recruiter_name: "  Jane Recruiter  "
@@ -78,6 +79,7 @@ defmodule TrackMyJobEx.JobApplicationsTest do
       assert application.company_name == "Acme Corp"
       assert application.recruiter_name == "Jane Recruiter"
       assert application.description == "Build things."
+      assert application.benefits == "25 days PTO; laptop provided"
       assert application.job_posting_url == "https://example.com/jobs/1"
 
       fetched = JobApplications.get_application(scope, application.id)
@@ -108,6 +110,13 @@ defmodule TrackMyJobEx.JobApplicationsTest do
       assert {:ok, application} = JobApplications.create_application(scope, attrs)
       assert application.recruiter_name == nil
       assert application.job_posting_url == nil
+    end
+
+    test "stores blank benefits as NULL", %{scope: scope} do
+      attrs = JobApplicationsFixtures.valid_application_attributes(%{benefits: "   "})
+
+      assert {:ok, application} = JobApplications.create_application(scope, attrs)
+      assert application.benefits == nil
     end
 
     test "ignores client-supplied user_id and status_id", %{scope: scope} do

@@ -21,6 +21,7 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
   schema "job_applications" do
     field :position, :string
     field :description, :string
+    field :benefits, :string
     field :job_posting_url, :string
     field :company_name, :string
     field :recruiter_name, :string
@@ -59,6 +60,7 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
     |> cast(attrs, [
       :position,
       :description,
+      :benefits,
       :job_posting_url,
       :company_name,
       :recruiter_name,
@@ -82,6 +84,8 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
     |> trim(:company_name)
     |> trim(:recruiter_name)
     |> blank_to_nil(:recruiter_name)
+    |> trim(:benefits)
+    |> blank_to_nil(:benefits)
     |> trim(:job_posting_url)
     |> blank_to_nil(:job_posting_url)
   end

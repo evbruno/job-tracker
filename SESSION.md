@@ -7,12 +7,11 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 17 — Temporary Password Change.
-- **Current task group:** Phase 17 complete.
-- **Next task:** Await review of the temporary-password feature.
-- **Overall status:** Phases 1–16 complete; Phase 17 is underway on
-  `feat/temporary-password-change`.
-- **Verification:** `mix precommit` passes with 361 tests.
+- **Current phase:** Phase 18 — Application Benefits and Perks.
+- **Current task group:** Phase 18 complete.
+- **Next task:** Await review of Phase 18.
+- **Overall status:** Phases 1–18 complete.
+- **Verification:** `mix precommit` passes with 364 tests.
 - **Last commit:** Phase 16: Refresh README Screenshot.
 
 Phase 16 shifts the interface palette to evergreen and amber, updates all
@@ -34,6 +33,9 @@ slash-safe.
 
 ## Assumptions Made
 
+- 2026-12-01 — Benefits and perks are one optional plain-text application field,
+  trimmed on save and shown on the application details page. The value is
+  available through MCP application create/update/read operations.
 - 2026-11-27 — A temporary-password user first submits current credentials,
   sees the reason on the same login page, then submits current credentials again
   with a new password and confirmation. No authenticated session is issued until
@@ -240,7 +242,7 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 ## Next Actions
 
-1. Await review of Phase 16.
+1. Complete and verify Phase 18 — Application Benefits and Perks.
 2. Operator: provision DNS/TLS, the persistent volume, and production secrets.
 3. Operator: connect monitoring/log aggregation and schedule encrypted off-site
    backups; run a restore drill.
@@ -256,6 +258,18 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-01
+
+- **Done:** Added optional application benefits/perks notes, including a
+  nullable database column, whitespace trimming/blank-to-NULL handling,
+  create/edit and details UI, and MCP create/update/read exposure. Updated
+  `PRODUCT.md` and `TASKS.md`.
+- **Verification:** `mix ecto.migrate` and `mix precommit` pass; 364 tests.
+- **Assumptions:** One free-text field covers benefits such as PTO and provided
+  equipment; no length limit was added.
+- **Blockers:** None.
+- **Next:** Await review of Phase 18.
 
 ### 2026-11-27
 

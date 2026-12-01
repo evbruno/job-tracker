@@ -23,6 +23,7 @@ defmodule TrackMyJobExWeb.MCP.Serializer do
       "company_name" => application.company_name,
       "recruiter_name" => application.recruiter_name,
       "description" => application.description,
+      "benefits" => application.benefits,
       "job_posting_url" => application.job_posting_url,
       "budget_min" => application.budget_min,
       "budget_max" => application.budget_max,

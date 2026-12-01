@@ -85,6 +85,26 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
     end
   end
 
+  describe "application form benefits" do
+    test "creates an application with benefits and perks", %{conn: conn} do
+      user = user_fixture()
+      {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/applications/new")
+
+      view
+      |> form("#application-form",
+        job_application: %{
+          position: "Engineer",
+          company_name: "Acme",
+          benefits: "25 days PTO, laptop provided"
+        }
+      )
+      |> render_submit()
+
+      application = Repo.get_by!(JobApplication, user_id: user.id, position: "Engineer")
+      assert application.benefits == "25 days PTO, laptop provided"
+    end
+  end
+
   describe "index tags" do
     test "shows tags linked to each application", %{conn: conn} do
       user = user_fixture()
@@ -109,6 +129,18 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
 
       assert has_element?(view, "#application-details")
       assert has_element?(view, "#application-status", "Interested")
+    end
+
+    test "shows benefits and perks when present", %{conn: conn} do
+      user = user_fixture()
+
+      application =
+        application_fixture(Scope.for_user(user), %{benefits: "25 days PTO\nLaptop provided"})
+
+      {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/applications/#{application.id}")
+
+      assert has_element?(view, "#application-benefits", "25 days PTO")
+      assert has_element?(view, "#application-benefits", "Laptop provided")
     end
 
     test "another user's application behaves as not found", %{conn: conn} do

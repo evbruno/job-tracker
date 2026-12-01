@@ -2,14 +2,34 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 17 — Temporary Password Change (in progress)
+**Current phase:** Phase 18 — Application Benefits and Perks
 
-**Overall status:** Phases 1–16 complete; Phase 17 adds required password
-rotation for accounts provisioned with a temporary password.
+**Overall status:** Phases 1–17 complete; Phase 18 adds optional application
+benefits and perks notes.
 
-**Current milestone:** Phase 17 — Temporary password change.
+**Current milestone:** Phase 18 — Application benefits and perks.
 
-**Current task group:** Phase 17, implementation and verification.
+**Current task group:** Phase 18, implementation and verification.
+
+---
+
+## Phase 18 — Application Benefits and Perks
+
+- [x] Add an optional plain-text benefits/perks field to applications.
+- [x] Surface it on application create/edit and details pages.
+- [x] Include it in MCP application create, update, and read tools.
+- [x] Add validation/normalization and UI coverage; document the feature.
+- [x] Run `mix precommit`.
+
+**Acceptance criteria:**
+- Benefits and perks are optional text, trimmed on save, and blank values are
+  stored as `NULL`.
+- Users can create, edit, view, and retrieve the field through MCP.
+- `mix precommit` passes.
+
+**Completion notes:** Added nullable `benefits` text storage, trimming and
+blank-to-NULL normalization, a create/edit textarea, details display, and MCP
+create/update/serialization support. `mix precommit` passes with 364 tests.
 
 ---
 

@@ -142,6 +142,28 @@
       </section>
 
       <section class="rounded border border-rule bg-surface">
+        <h2 class="border-b border-rule px-4 py-3 text-sm font-semibold text-ink">
+          Benefits &amp; perks
+        </h2>
+        <div class="px-4 py-4">
+          <p
+            :if={@application.benefits}
+            id="application-benefits"
+            class="max-w-prose whitespace-pre-line text-sm leading-relaxed text-ink"
+          >
+            {@application.benefits}
+          </p>
+          <p
+            :if={is_nil(@application.benefits)}
+            id="application-benefits-empty"
+            class="text-sm text-ink-muted"
+          >
+            No benefits or perks noted.
+          </p>
+        </div>
+      </section>
+
+      <section class="rounded border border-rule bg-surface">
         <h2 class="border-b border-rule px-4 py-3 text-sm font-semibold text-ink">Description</h2>
         <div class="px-4 py-4">
           <p

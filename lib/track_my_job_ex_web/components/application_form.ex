@@ -109,6 +109,24 @@ defmodule TrackMyJobExWeb.ApplicationForm do
 
         <section class="rounded border border-rule bg-surface">
           <div class="border-b border-rule px-4 py-3">
+            <h2 class="text-sm font-semibold text-ink">Benefits &amp; perks</h2>
+            <p class="mt-0.5 text-xs text-ink-muted">
+              Optional notes about PTO, equipment, and other benefits.
+            </p>
+          </div>
+          <div class="px-4 py-4">
+            <.input
+              field={@form[:benefits]}
+              type="textarea"
+              label="Benefits & perks"
+              rows="3"
+              placeholder="e.g. 25 days PTO, laptop provided"
+            />
+          </div>
+        </section>
+
+        <section class="rounded border border-rule bg-surface">
+          <div class="border-b border-rule px-4 py-3">
             <h2 class="text-sm font-semibold text-ink">Description</h2>
             <p class="mt-0.5 text-xs text-ink-muted">
               Optional notes about the role, the team, or the process.
