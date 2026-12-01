@@ -223,6 +223,16 @@
   }
 }
 
+/* iOS Safari zooms the page when a form control uses text smaller than 16px.
+   Keep controls readable on phones without restricting user zoom globally. */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* LiveView wrapper divs are transparent so they do not break grid/flex layouts. */
 [data-phx-session],
 [data-phx-teleported-src] {

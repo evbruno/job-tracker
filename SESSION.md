@@ -7,12 +7,12 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 22 — Mobile-friendly Application Listing.
-- **Current task group:** Phase 22 complete.
-- **Next task:** Review the mobile listing changes.
-- **Overall status:** Phases 1–22 complete.
-- **Verification:** `mix precommit` passes with 376 tests.
-- **Last commit:** Phase 20: Default application sorting to start date.
+- **Current phase:** Phase 23 — Prevent Mobile Safari Form Zoom.
+- **Current task group:** Phase 23 complete.
+- **Next task:** Await review of Phase 23.
+- **Overall status:** Phases 1–23 complete.
+- **Verification:** `mix assets.build` and `mix precommit` pass (376 tests).
+- **Last commit:** Phase 22: Improve mobile application listing.
 
 Phase 16 shifts the interface palette to evergreen and amber, updates all
 default Heroicons to solid 24px, and keeps explicit outline/mini variants
@@ -242,7 +242,7 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 ## Next Actions
 
-1. Await review of Phase 21 — Not Pursuing Application Status.
+1. Await review of Phase 23 — Prevent Mobile Safari Form Zoom.
 2. Operator: provision DNS/TLS, the persistent volume, and production secrets.
 3. Operator: connect monitoring/log aggregation and schedule encrypted off-site
    backups; run a restore drill.
@@ -258,6 +258,29 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-01
+
+- **Done:** Phase 23 — set phone-width text inputs, selects, and textareas to
+  16px to prevent iOS Safari's focus-triggered zoom while preserving user zoom
+  and desktop typography.
+- **Verification:** Generated CSS contains the <=639px, 16px rule.
+  `mix assets.build` passes; `mix precommit` passes with 376 tests.
+- **Assumptions:** Applied the mobile sizing rule app-wide to ensure all
+  interactive forms behave consistently.
+- **Blockers:** No Safari device available for direct confirmation.
+- **Next:** Await review of Phase 23.
+
+### 2026-12-01
+
+- **Done:** Began Phase 23 by setting mobile text inputs, selects, and textareas
+  to 16px to prevent iOS Safari's automatic focus zoom. Browser zoom remains
+  available; desktop control sizing is unchanged.
+- **Verification:** Pending.
+- **Assumptions:** Apply the size rule below the existing 640px `sm` breakpoint
+  across the app's form controls.
+- **Blockers:** No Safari device/browser available for direct confirmation.
+- **Next:** Build assets, run tests and `mix precommit`.
 
 ### 2026-12-01
 

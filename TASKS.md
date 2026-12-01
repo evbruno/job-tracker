@@ -2,14 +2,34 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 22 — Mobile-friendly Application Listing
+**Current phase:** Phase 23 — Prevent Mobile Safari Form Zoom
 
-**Overall status:** Phases 1–20 complete; Phase 21 adds the Not Pursuing
-application status.
+**Overall status:** Phases 1–22 complete; Phase 23 prevents unwanted mobile
+Safari form-focus zoom.
 
-**Current milestone:** Phase 22 — Mobile-friendly application listing.
+**Current milestone:** Phase 23 — Prevent mobile Safari form zoom.
 
-**Current task group:** Phase 22, implementation and verification.
+**Current task group:** Phase 23, implementation and verification.
+
+---
+
+## Phase 23 — Prevent Mobile Safari Form Zoom
+
+- [x] Set mobile form controls to at least 16px text.
+- [x] Preserve desktop control typography and user zoom accessibility.
+- [x] Verify formatting, assets, and tests.
+
+**Acceptance criteria:**
+- On phone-sized viewports, focusing text controls does not trigger Safari's
+  automatic page zoom due to undersized control text.
+- Browser zoom remains enabled.
+- `mix precommit` passes.
+
+**Completion notes:** Added an unlayered mobile-only CSS rule that sets
+non-checkbox/radio/hidden form inputs, selects, and textareas to 16px below
+640px. Desktop styles are unchanged and no viewport zoom restriction was added.
+`mix assets.build` confirms the CSS rule is emitted; `mix precommit` passes
+with 376 tests. Direct Safari device verification was unavailable.
 
 ---
 
