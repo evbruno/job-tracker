@@ -179,7 +179,12 @@
             {application.position}
           </h2>
           <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-muted">
-            <span id={"#{dom_id}-company"} class="truncate">{application.company_name}</span>
+            <span
+              id={"#{dom_id}-company"}
+              class="truncate text-sm font-semibold text-primary"
+            >
+              {application.company_name}
+            </span>
             <span :if={application.tags != []} aria-hidden="true">·</span>
             <span
               :if={application.tags != []}

@@ -261,6 +261,17 @@ Add one entry per session, newest first, in this format:
 
 ### 2026-12-01
 
+- **Done:** Emphasized company names in application-list rows with a stronger
+  type weight, slightly larger size, and the evergreen primary color so they
+  read as a clear secondary hierarchy alongside the position.
+- **Verification:** `mix precommit` passes with 364 tests.
+- **Assumptions:** Kept the existing row layout and status colors unchanged; the
+  distinction is typographic/color only.
+- **Blockers:** None.
+- **Next:** Await review.
+
+### 2026-12-01
+
 - **Done:** Added optional application benefits/perks notes, including a
   nullable database column, whitespace trimming/blank-to-NULL handling,
   create/edit and details UI, and MCP create/update/read exposure. Updated
