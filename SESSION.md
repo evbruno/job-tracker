@@ -7,12 +7,12 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 20 — Default Application Sort by Start Date.
-- **Current task group:** Phase 20 complete.
-- **Next task:** Await review of Phase 20.
-- **Overall status:** Phases 1–20 complete.
+- **Current phase:** Phase 21 — Not Pursuing Application Status.
+- **Current task group:** Phase 21 complete.
+- **Next task:** Await review of Phase 21.
+- **Overall status:** Phases 1–21 complete.
 - **Verification:** `mix precommit` passes with 374 tests.
-- **Last commit:** Phase 19: Render application timestamps in user timezone.
+- **Last commit:** Phase 20: Default application sorting to start date.
 
 Phase 16 shifts the interface palette to evergreen and amber, updates all
 default Heroicons to solid 24px, and keeps explicit outline/mini variants
@@ -242,7 +242,7 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 ## Next Actions
 
-1. Await review of Phase 20 — Default Application Sort by Start Date.
+1. Await review of Phase 21 — Not Pursuing Application Status.
 2. Operator: provision DNS/TLS, the persistent volume, and production secrets.
 3. Operator: connect monitoring/log aggregation and schedule encrypted off-site
    backups; run a restore drill.
@@ -258,6 +258,30 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-01
+
+- **Done:** Phase 21 — added the predefined `Not Pursuing` status at position
+  15, with reversible migration, negative status styling, and availability in
+  the application status selector and MCP statuses list. Updated product/task
+  documentation.
+- **Verification:** Migration applied; `mix precommit` passes with 374 tests.
+- **Assumptions:** Use this status when the user decides not to apply (including
+  relocation constraints); archiving remains a separate action to hide it from
+  the default list.
+- **Blockers:** None.
+- **Next:** Await review of Phase 21.
+
+### 2026-12-01
+
+- **Done:** Began Phase 21 by adding the reversible status migration for
+  `Not Pursuing`, assigning it the next position, and mapping it to the negative
+  status color family.
+- **Verification:** Pending.
+- **Assumptions:** This status means the user chose not to apply (including due
+  to relocation); archive separately to hide it from the default list.
+- **Blockers:** None.
+- **Next:** Update status tests/docs, run migration and `mix precommit`.
 
 ### 2026-12-01
 

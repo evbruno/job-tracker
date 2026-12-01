@@ -281,6 +281,7 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
       slugs = Enum.map(statuses.structuredContent["statuses"], & &1["slug"])
       assert "interested" in slugs
       assert "applied" in slugs
+      assert "not_pursuing" in slugs
     end
   end
 

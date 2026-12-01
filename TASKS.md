@@ -2,14 +2,32 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 20 — Default Application Sort by Start Date
+**Current phase:** Phase 21 — Not Pursuing Application Status
 
-**Overall status:** Phases 1–19 complete; Phase 20 changes the default
-application-list sorting field to start date.
+**Overall status:** Phases 1–20 complete; Phase 21 adds the Not Pursuing
+application status.
 
-**Current milestone:** Phase 20 — Default application sort by start date.
+**Current milestone:** Phase 21 — Not Pursuing application status.
 
-**Current task group:** Phase 20, implementation and verification.
+**Current task group:** Phase 21, implementation and verification.
+
+---
+
+## Phase 21 — Not Pursuing Application Status
+
+- [x] Add the predefined `Not Pursuing` status and its migration.
+- [x] Include it in the status docs, display mapping, and status tests.
+- [x] Run `mix precommit`.
+
+**Acceptance criteria:**
+- `Not Pursuing` is available as a selectable application status and through the
+  statuses API.
+- It has a stable slug and ordered position; the migration can be rolled back.
+- `mix precommit` passes.
+
+**Completion notes:** Added `not_pursuing` at position 15 with a reversible
+migration, negative status styling, and coverage for the application status
+selector and MCP statuses list. `mix precommit` passes with 374 tests.
 
 ---
 

@@ -130,6 +130,12 @@ Initial statuses:
 - Failed
 - On Hold
 - Ghosted
+- Not Pursuing
+
+`Not Pursuing` is for opportunities the user has decided not to apply to, such
+as a listing that requires relocation. It is distinct from Declined (turning
+down an offer) and Withdrawn (leaving an active application). Users may archive
+these applications to keep them out of the default list while retaining them.
 
 Users cannot create or customize statuses.
 
@@ -480,6 +486,7 @@ The MVP is successful when a user can:
 | Application benefits and perks | Optional plain text, trimmed; blank values are stored as `NULL` |
 | Application start date | Optional date for previously applied opportunities |
 | Ghosted status | Predefined status for applications with no reply |
+| Not Pursuing status | Predefined status for opportunities the user chose not to pursue |
 | Application archiving | Reversible soft delete; hidden by default; filter to show archived |
 | Timestamps | Stored and displayed in UTC |
 | Database | SQLite3 (`ecto_sqlite3`) |

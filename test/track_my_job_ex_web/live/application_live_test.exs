@@ -472,6 +472,14 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
       assert has_element?(view, "#status-change-submit")
       assert has_element?(view, "#current-status-name", "Interested")
 
+      not_pursuing = JobApplications.get_status_by_slug("not_pursuing")
+
+      assert has_element?(
+               view,
+               "#status_change_status_id option[value='#{not_pursuing.id}']",
+               "Not Pursuing"
+             )
+
       document = LazyHTML.from_fragment(render(view))
 
       assert document

@@ -23,6 +23,7 @@ defmodule TrackMyJobExWeb.UI do
     "declined" => "negative",
     "rejected" => "negative",
     "withdrawn" => "negative",
+    "not_pursuing" => "negative",
     "failed" => "negative",
     "on_hold" => "paused"
   }
