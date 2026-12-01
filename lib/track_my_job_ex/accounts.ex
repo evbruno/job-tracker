@@ -36,6 +36,21 @@ defmodule TrackMyJobEx.Accounts do
     if User.valid_password?(user, password), do: user
   end
 
+  @doc """
+  Updates the current user's preferred IANA time zone.
+
+  Invalid time zones are rejected, and the user is always derived from the
+  supplied scope.
+  """
+  def update_user_time_zone(%Scope{user: %User{} = user}, time_zone)
+      when is_binary(time_zone) do
+    user
+    |> User.time_zone_changeset(%{time_zone: time_zone})
+    |> Repo.update()
+  end
+
+  def update_user_time_zone(%Scope{}, _time_zone), do: {:error, :invalid_time_zone}
+
   def change_temporary_password(email, current_password, new_password)
       when is_binary(email) and is_binary(current_password) and is_binary(new_password) do
     case get_user_by_email_and_password(email, current_password) do

@@ -7,6 +7,7 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
   import TrackMyJobEx.JobApplicationsFixtures
   import TrackMyJobEx.TagsFixtures
 
+  alias TrackMyJobEx.Accounts
   alias TrackMyJobEx.Accounts.Scope
   alias TrackMyJobEx.JobApplications
   alias TrackMyJobEx.JobApplications.JobApplication
@@ -57,6 +58,34 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
                "applications-#{newer.id}",
                "applications-#{older.id}"
              ]
+    end
+
+    test "renders creation timestamps in the user's detected time zone", %{conn: conn} do
+      user = user_fixture()
+      {:ok, user} = Accounts.update_user_time_zone(Scope.for_user(user), "America/Los_Angeles")
+      application = application_fixture(Scope.for_user(user))
+
+      Repo.update_all(
+        from(a in JobApplication, where: a.id == ^application.id),
+        set: [inserted_at: ~U[2026-01-15 20:30:00Z]]
+      )
+
+      {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/applications")
+
+      assert has_element?(
+               view,
+               "#applications-#{application.id}-created-at",
+               "2026-01-15 12:30 PST"
+             )
+    end
+
+    test "saves a valid browser-detected time zone for the current user", %{conn: conn} do
+      user = user_fixture()
+      {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/applications")
+
+      render_hook(view, "detect_timezone", %{"time_zone" => "Europe/Paris"})
+
+      assert Repo.get!(TrackMyJobEx.Accounts.User, user.id).time_zone == "Europe/Paris"
     end
 
     test "links each row to the application details page", %{conn: conn} do

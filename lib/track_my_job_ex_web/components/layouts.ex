@@ -150,6 +150,23 @@ defmodule TrackMyJobExWeb.Layouts do
         </div>
       </footer>
 
+      <div
+        :if={@current_scope && @current_scope.user}
+        id="timezone-detector"
+        class="sr-only"
+        phx-hook=".DetectTimezone"
+      >
+      </div>
+
+      <script :type={Phoenix.LiveView.ColocatedHook} name=".DetectTimezone">
+        export default {
+          mounted() {
+            const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+            if (timeZone) this.pushEvent("detect_timezone", {time_zone: timeZone})
+          }
+        }
+      </script>
+
       <.flash_group flash={@flash} />
     </div>
     """

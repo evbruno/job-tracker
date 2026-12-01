@@ -261,8 +261,11 @@ defmodule TrackMyJobExWeb.UserAuthTest do
       user_token = Accounts.generate_user_session_token(user)
       session = conn |> put_session(:user_token, user_token) |> get_session()
 
+      socket = %LiveView.Socket{}
+      socket = %{socket | private: Map.put(socket.private, :lifecycle, %{handle_event: []})}
+
       {:cont, updated_socket} =
-        UserAuth.on_mount(:require_authenticated, %{}, session, %LiveView.Socket{})
+        UserAuth.on_mount(:require_authenticated, %{}, session, socket)
 
       assert updated_socket.assigns.current_scope.user.id == user.id
     end

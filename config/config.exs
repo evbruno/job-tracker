@@ -24,6 +24,8 @@ config :track_my_job_ex,
   ecto_repos: [TrackMyJobEx.Repo],
   generators: [timestamp_type: :utc_datetime]
 
+config :elixir, :time_zone_database, Tzdata.TimeZoneDatabase
+
 # Configure the endpoint
 config :track_my_job_ex, TrackMyJobExWeb.Endpoint,
   url: [host: "localhost"],

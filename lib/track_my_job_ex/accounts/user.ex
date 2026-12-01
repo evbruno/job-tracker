@@ -9,6 +9,7 @@ defmodule TrackMyJobEx.Accounts.User do
     field :authenticated_at, :utc_datetime, virtual: true
     field :is_admin, :boolean, default: false
     field :temporary_password, :boolean, default: false
+    field :time_zone, :string
 
     timestamps(type: :utc_datetime)
   end
@@ -21,6 +22,19 @@ defmodule TrackMyJobEx.Accounts.User do
     |> validate_length(:password, max: 72, count: :bytes)
     |> maybe_hash_password(hash_password: true)
     |> put_change(:temporary_password, false)
+  end
+
+  def time_zone_changeset(user, attrs) do
+    user
+    |> cast(attrs, [:time_zone])
+    |> validate_required([:time_zone])
+    |> validate_length(:time_zone, max: 64)
+    |> validate_change(:time_zone, fn :time_zone, time_zone ->
+      case DateTime.now(time_zone) do
+        {:ok, _datetime} -> []
+        {:error, _reason} -> [time_zone: "is not a valid time zone"]
+      end
+    end)
   end
 
   @doc """

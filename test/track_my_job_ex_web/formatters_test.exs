@@ -3,6 +3,24 @@ defmodule TrackMyJobExWeb.FormattersTest do
 
   alias TrackMyJobExWeb.Formatters
 
+  describe "format_datetime/2" do
+    test "converts UTC datetimes to the requested time zone including its abbreviation" do
+      datetime = ~U[2026-01-15 20:30:00Z]
+
+      assert Formatters.format_datetime(datetime, "America/Los_Angeles") ==
+               "2026-01-15 12:30 PST"
+    end
+
+    test "falls back to UTC for an unknown time zone" do
+      assert Formatters.format_datetime(~U[2026-01-15 20:30:00Z], "Unknown/Zone") ==
+               "2026-01-15 20:30 UTC"
+    end
+
+    test "returns an empty string for missing datetimes" do
+      assert Formatters.format_datetime(nil, "America/Los_Angeles") == ""
+    end
+  end
+
   describe "safe_http_url/1" do
     test "returns absolute http and https URLs unchanged" do
       assert Formatters.safe_http_url("https://example.com/jobs/1") ==

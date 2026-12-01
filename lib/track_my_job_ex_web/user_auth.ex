@@ -201,7 +201,7 @@ defmodule TrackMyJobExWeb.UserAuth do
     socket = mount_current_scope(socket, session)
 
     if socket.assigns.current_scope && socket.assigns.current_scope.user do
-      {:cont, socket}
+      {:cont, attach_time_zone_hook(socket)}
     else
       socket =
         socket
@@ -222,6 +222,30 @@ defmodule TrackMyJobExWeb.UserAuth do
       Scope.for_user(user)
     end)
   end
+
+  defp attach_time_zone_hook(socket) do
+    Phoenix.LiveView.attach_hook(socket, :detect_user_time_zone, :handle_event, fn
+      event, params, socket -> handle_time_zone_event(event, params, socket)
+    end)
+  end
+
+  defp handle_time_zone_event("detect_timezone", %{"time_zone" => time_zone}, socket) do
+    scope = socket.assigns.current_scope
+
+    if scope.user.time_zone == time_zone do
+      {:halt, socket}
+    else
+      case Accounts.update_user_time_zone(scope, time_zone) do
+        {:ok, user} ->
+          {:halt, Phoenix.Component.assign(socket, :current_scope, Scope.for_user(user))}
+
+        {:error, _changeset} ->
+          {:halt, socket}
+      end
+    end
+  end
+
+  defp handle_time_zone_event(_event, _params, socket), do: {:cont, socket}
 
   @doc "Returns the path to redirect to after log in."
   def signed_in_path(_conn), do: ~p"/"

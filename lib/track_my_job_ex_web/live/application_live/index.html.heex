@@ -209,7 +209,7 @@
           datetime={DateTime.to_iso8601(application.inserted_at)}
           class="shrink-0 font-mono text-xs tabular-nums text-ink-muted md:w-32"
         >
-          {Formatters.format_utc_datetime(application.inserted_at)}
+          {Formatters.format_datetime(application.inserted_at, @current_scope.user.time_zone)}
         </time>
       </.link>
 

@@ -32,6 +32,9 @@ Requirements:
   managing a user.
 - Each user can only access their own data.
 - Ownership must be enforced server-side.
+- The browser's IANA time zone is detected and stored on the user's account.
+- Application-list timestamps are rendered server-side in the stored time zone;
+  UTC is used until a valid browser time zone has been detected.
 - Email addresses are unique (case-insensitive).
 - Sessions use the standard expiry provided by the Phoenix authentication generator; no custom session policy is required.
 - Login rate limiting is out of scope for the initial version.
@@ -73,6 +76,10 @@ Users can:
 - List and filter applications.
 - Delete applications.
 - Change application status.
+
+Application creation timestamps in the list are displayed in the current user's
+time zone, including the applicable time-zone abbreviation. Stored timestamps
+remain UTC.
 
 New applications automatically receive the `Interested` status.
 

@@ -2,14 +2,37 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 18 — Application Benefits and Perks
+**Current phase:** Phase 19 — Timezone-aware Application Timestamps
 
-**Overall status:** Phases 1–17 complete; Phase 18 adds optional application
-benefits and perks notes.
+**Overall status:** Phases 1–18 complete; Phase 19 adds timezone-aware
+application-list timestamps.
 
-**Current milestone:** Phase 18 — Application benefits and perks.
+**Current milestone:** Phase 19 — Timezone-aware application timestamps.
 
-**Current task group:** Phase 18, implementation and verification.
+**Current task group:** Phase 19, implementation and verification.
+
+---
+
+## Phase 19 — Timezone-aware Application Timestamps
+
+- [x] Persist the browser-detected IANA time zone on the signed-in user's account.
+- [x] Validate time zones server-side and safely fall back to UTC.
+- [x] Render application-list timestamps in the user's local time zone on the
+  backend.
+- [x] Add tests for conversion, invalid zones, and user isolation; update docs.
+- [x] Run `mix precommit`.
+
+**Acceptance criteria:**
+- Browser time-zone detection never accepts an invalid timezone into storage.
+- Application-list timestamps display local date/time and timezone abbreviation.
+- Stored timestamps remain UTC, and users without a detected timezone see UTC.
+- `mix precommit` passes.
+
+**Completion notes:** Added the nullable `users.time_zone` field and a
+browser-detection hook. A scoped account function validates the IANA zone before
+storing it. Application-list timestamps are shifted from UTC on the server and
+include the local abbreviation; unset/invalid values fall back to UTC. Added
+`tzdata` for IANA timezone rules. `mix precommit` passes with 372 tests.
 
 ---
 

@@ -7,10 +7,10 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 18 — Application Benefits and Perks.
-- **Current task group:** Phase 18 complete.
-- **Next task:** Await review of Phase 18.
-- **Overall status:** Phases 1–18 complete.
+- **Current phase:** Phase 19 — Timezone-aware Application Timestamps.
+- **Current task group:** Phase 19 implementation and verification.
+- **Next task:** Complete Phase 19 and run `mix precommit`.
+- **Overall status:** Phases 1–18 complete; Phase 19 in progress.
 - **Verification:** `mix precommit` passes with 364 tests.
 - **Last commit:** Phase 16: Refresh README Screenshot.
 
@@ -242,7 +242,7 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 ## Next Actions
 
-1. Complete and verify Phase 18 — Application Benefits and Perks.
+1. Complete and verify Phase 19 — Timezone-aware Application Timestamps.
 2. Operator: provision DNS/TLS, the persistent volume, and production secrets.
 3. Operator: connect monitoring/log aggregation and schedule encrypted off-site
    backups; run a restore drill.
@@ -258,6 +258,18 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-01
+
+- **Done:** Phase 19 — added an account timezone column, browser auto-detection
+  hook, scoped timezone persistence with validation, and server-side local
+  formatting for application-list creation timestamps. Updated product/task
+  documentation.
+- **Verification:** Migration applied; `mix precommit` passes with 372 tests.
+- **Assumptions:** Store the detected IANA timezone on the account; keep other
+  screens' timestamps unchanged for now. Unset or invalid zones display UTC.
+- **Blockers:** None.
+- **Next:** Await review of Phase 19.
 
 ### 2026-12-01
 
