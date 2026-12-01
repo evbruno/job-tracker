@@ -90,8 +90,10 @@
 
       <fieldset class="col-span-2 sm:col-span-3 lg:col-span-12">
         <legend class="mb-1.5 text-[13px] font-medium text-ink">Tags (must have all)</legend>
+        <% visible_filter_tags = Enum.take(@filter_options.tags, 5) %>
+        <% additional_filter_tags = Enum.drop(@filter_options.tags, 5) %>
         <div id="filter-tags" class="flex flex-wrap gap-1.5">
-          <label :for={tag <- @filter_options.tags} class="relative inline-flex">
+          <label :for={tag <- visible_filter_tags} class="relative inline-flex">
             <input
               type="checkbox"
               name="tags[]"
@@ -107,6 +109,29 @@
               {tag.name}
             </span>
           </label>
+          <details :if={additional_filter_tags != []} id="filter-tags-more" class="basis-full">
+            <summary class="mt-1 inline-flex min-h-9 cursor-pointer items-center text-sm font-medium text-brand hover:underline">
+              Show all {length(@filter_options.tags)} tags
+            </summary>
+            <div class="mt-1.5 flex flex-wrap gap-1.5">
+              <label :for={tag <- additional_filter_tags} class="relative inline-flex">
+                <input
+                  type="checkbox"
+                  name="tags[]"
+                  value={tag.id}
+                  checked={selected?(@filters.tags, tag.id)}
+                  class="peer sr-only"
+                />
+                <span class={[
+                  "inline-flex cursor-pointer items-center rounded border border-rule bg-surface px-2 py-1 text-xs text-ink-muted",
+                  "peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white",
+                  "peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand"
+                ]}>
+                  {tag.name}
+                </span>
+              </label>
+            </div>
+          </details>
           <p :if={@filter_options.tags == []} class="text-xs text-ink-muted">No tags yet.</p>
         </div>
       </fieldset>
@@ -196,10 +221,22 @@
               class="flex flex-wrap items-center gap-1"
             >
               <.tag_chip
-                :for={tag <- Enum.sort_by(application.tags, &String.downcase(&1.name))}
+                :for={
+                  tag <-
+                    application.tags
+                    |> Enum.sort_by(&String.downcase(&1.name))
+                    |> Enum.take(5)
+                }
                 id={"#{dom_id}-tag-#{tag.id}"}
                 name={tag.name}
               />
+              <span
+                :if={length(application.tags) > 5}
+                id={"#{dom_id}-more-tags"}
+                class="px-1 text-xs font-medium text-brand"
+              >
+                +{length(application.tags) - 5} more
+              </span>
             </span>
           </div>
         </div>

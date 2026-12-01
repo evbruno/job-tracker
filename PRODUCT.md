@@ -221,6 +221,11 @@ Behavior:
 - The list is paginated (25 per page).
 - The company and recruiter filters are dropdowns populated with the distinct values from the user's own applications. They match case-insensitively.
 - The empty state (no applications, or no matches) has a clear message.
+- On narrow screens, application rows show up to five tags followed by a “+N
+  more” indicator; the application details page remains the way to see the full
+  tag list. The tag filter initially shows the five most-used tags across the
+  user's applications and provides a “Show all tags” disclosure for the rest.
+  Ties and remaining tags are ordered alphabetically.
 
 ### 3.6 Application Details
 

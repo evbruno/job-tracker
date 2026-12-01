@@ -8,6 +8,7 @@ A focused, calm job-search workspace with clearer hierarchy and a more organic c
 
 - The supplied wordmark remains unchanged in the shared header, login, and OAuth consent. Its blue BETA mark is an asset detail; the application palette is evergreen.
 - Use `priv/static/images/job-tracker-icon.png` for the icon-only square and `priv/static/favicon.ico` for browser tab sizes.
+- Use `priv/static/images/apple-touch-icon.png` (180×180) for iOS Home Screen installs.
 - Preserve `new-logo.png` as the supplied source asset.
 - Meaningful logo images use `alt="Job Tracker beta"`; interface icons use Heroicons.
 

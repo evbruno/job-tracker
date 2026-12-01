@@ -188,8 +188,28 @@ defmodule TrackMyJobEx.JobApplications do
       statuses: list_statuses(),
       companies: list_company_suggestions(scope),
       recruiters: list_recruiter_suggestions(scope),
-      tags: Tags.list_tags(scope)
+      tags: list_tags_by_application_usage(scope)
     }
+  end
+
+  defp list_tags_by_application_usage(%Scope{} = scope) do
+    Repo.all(
+      from(tag in Tag,
+        left_join: application_tag in ApplicationTag,
+        on: application_tag.tag_id == tag.id,
+        left_join: application in JobApplication,
+        on:
+          application.id == application_tag.application_id and
+            application.user_id == ^scope.user.id,
+        where: tag.user_id == ^scope.user.id,
+        group_by: tag.id,
+        order_by: [
+          desc: count(application.id),
+          asc: fragment("lower(?)", tag.name),
+          asc: tag.name
+        ]
+      )
+    )
   end
 
   @doc """

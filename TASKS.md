@@ -2,14 +2,41 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 21 — Not Pursuing Application Status
+**Current phase:** Phase 22 — Mobile-friendly Application Listing
 
 **Overall status:** Phases 1–20 complete; Phase 21 adds the Not Pursuing
 application status.
 
-**Current milestone:** Phase 21 — Not Pursuing application status.
+**Current milestone:** Phase 22 — Mobile-friendly application listing.
 
-**Current task group:** Phase 21, implementation and verification.
+**Current task group:** Phase 22, implementation and verification.
+
+---
+
+## Phase 22 — Mobile-friendly Application Listing
+
+- [x] Limit application-row tag chips to five and show a remaining-count hint.
+- [x] Show the five most-used tag-filter options initially with a disclosure for
+  the rest.
+- [x] Order equally used tags alphabetically and count only the current user's
+  applications.
+- [x] Add LiveView coverage and document the mobile behavior.
+- [x] Run `mix precommit`.
+
+**Acceptance criteria:**
+- Long tag lists no longer dominate application rows on mobile.
+- All application tags remain available on the details page, and every tag
+  remains available in the filter.
+- The five default filter tags are the most used across the user's applications;
+  ties are alphabetical.
+- `mix precommit` passes.
+
+**Completion notes:** Application rows render up to five sorted tag chips and a
+“+N more” hint; the row still navigates to details, where the complete tag list
+is available. The tag filter initially shows five options and includes a native
+“Show all tags” disclosure for the rest. Default filter options are ordered by
+application usage (archived applications included), then alphabetically.
+`mix precommit` passes.
 
 ---
 

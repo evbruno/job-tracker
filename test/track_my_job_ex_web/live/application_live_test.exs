@@ -147,6 +147,47 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
       assert has_element?(view, "#applications-#{application.id}-tags")
       assert has_element?(view, "#applications-#{application.id}-tag-#{tag.id}", "Elixir")
     end
+
+    test "keeps long tag lists compact and provides access to every filter tag", %{conn: conn} do
+      user = user_fixture()
+      scope = Scope.for_user(user)
+      application = application_fixture(scope)
+
+      tags =
+        for name <- ~w(Alpha Bravo Charlie Delta Echo Foxtrot Golf) do
+          tag = tag_fixture(scope, %{name: name})
+          {:ok, _link} = JobApplications.add_tag_to_application(scope, application, tag)
+          tag
+        end
+
+      another_application = application_fixture(scope)
+      popular_tag = List.last(tags)
+
+      {:ok, _link} =
+        JobApplications.add_tag_to_application(scope, another_application, popular_tag)
+
+      {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/applications")
+
+      for tag <- Enum.take(tags, 5) do
+        assert has_element?(view, "#applications-#{application.id}-tag-#{tag.id}")
+      end
+
+      assert has_element?(view, "#applications-#{application.id}-more-tags", "+2 more")
+      assert has_element?(view, "#filter-tags-more summary", "Show all 7 tags")
+
+      filter_tag_ids =
+        view
+        |> render()
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query("#filter-tags input")
+        |> LazyHTML.attribute("value")
+
+      assert List.first(filter_tag_ids) == to_string(popular_tag.id)
+
+      for tag <- Enum.drop(tags, 5) do
+        assert has_element?(view, "#filter-tags input[value='#{tag.id}']")
+      end
+    end
   end
 
   describe "show" do

@@ -1278,6 +1278,25 @@ defmodule TrackMyJobEx.JobApplicationsTest do
       refute other_tag.id in Enum.map(options.tags, & &1.id)
       assert Enum.map(options.statuses, & &1.slug) |> Enum.member?("interested")
     end
+
+    test "filter tags are ordered by application usage, with alphabetical ties", %{scope: scope} do
+      popular = TagsFixtures.tag_fixture(scope, %{name: "Popular"})
+      alpha = TagsFixtures.tag_fixture(scope, %{name: "Alpha"})
+      bravo = TagsFixtures.tag_fixture(scope, %{name: "Bravo"})
+      TagsFixtures.tag_fixture(scope, %{name: "Unused"})
+
+      first = application_for(scope, "Engineer", "Acme")
+      second = application_for(scope, "Developer", "Beta")
+
+      {:ok, _} = JobApplications.add_tag_to_application(scope, first, popular)
+      {:ok, _} = JobApplications.add_tag_to_application(scope, second, popular)
+      {:ok, _} = JobApplications.add_tag_to_application(scope, first, bravo)
+      {:ok, _} = JobApplications.add_tag_to_application(scope, first, alpha)
+
+      options = JobApplications.filter_options(scope)
+
+      assert Enum.map(options.tags, & &1.name) == ["Popular", "Alpha", "Bravo", "Unused"]
+    end
   end
 
   defp application_for(scope, position, company, recruiter \\ nil) do

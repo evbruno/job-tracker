@@ -7,11 +7,11 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 21 — Not Pursuing Application Status.
-- **Current task group:** Phase 21 complete.
-- **Next task:** Await review of Phase 21.
-- **Overall status:** Phases 1–21 complete.
-- **Verification:** `mix precommit` passes with 374 tests.
+- **Current phase:** Phase 22 — Mobile-friendly Application Listing.
+- **Current task group:** Phase 22 complete.
+- **Next task:** Review the mobile listing changes.
+- **Overall status:** Phases 1–22 complete.
+- **Verification:** `mix precommit` passes with 376 tests.
 - **Last commit:** Phase 20: Default application sorting to start date.
 
 Phase 16 shifts the interface palette to evergreen and amber, updates all
@@ -258,6 +258,22 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-01
+
+- **Done:** Phase 22 — limited application-list tag chips to five with a “+N
+  more” hint and added a “Show all tags” disclosure for the tag filter. Added
+  scoped usage ranking for the default filter tags, with alphabetical ties.
+  Updated context and LiveView coverage. Also added the iOS Home Screen icon at
+  `priv/static/images/apple-touch-icon.png` and wired Apple touch icon metadata.
+- **Verification:** `mix precommit` passes with 376 tests.
+- **Assumptions:** The application row remains the route to the full tag list;
+  the details page is the expansion path for application tags. The filter
+  disclosure is initially collapsed. Popularity counts all of the user's
+  applications, including archived ones; tags with no applications sort last.
+- **Blockers:** None.
+- **Next:** Review the iPhone listing and confirm whether additional mobile
+  changes are wanted.
 
 ### 2026-12-01
 
