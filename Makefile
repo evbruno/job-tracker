@@ -1,11 +1,8 @@
-# ex_wallet_api: build, run and ship the progress API.
+# Job Tracker: run the Phoenix app locally or build and deploy its container.
 #
-#   make build                  # go binary in ./bin
-#   make run                    # go run on :$(PORT)
-#   make seed [COUNT=10]        # POST sample progress snapshots to :$(PORT)
+#   make run                    # Phoenix server on :$(PORT)
 #   make docker-build           # image for $(PLATFORM), loaded locally
-#   make docker-run             # run that image on :$(PORT)
-#   make deploy IMAGE=gcr.io/<project>/ex-wallet-api [KUBE_DEPLOYMENT=... KUBE_CONTEXT=... KUBE_NAMESPACE=...]
+#   make deploy                 # deploy with Kamal
 
 APP        := job-tracker
 IMAGE      ?= job-tracker
@@ -54,6 +51,15 @@ endef
 
 
 .DEFAULT_GOAL := docker-build
+
+
+# ---------------------------------------------------------------------------
+# Local development
+# ---------------------------------------------------------------------------
+
+.PHONY: run
+run: ## Run the Phoenix development server on :$(PORT)
+	PORT=$(PORT) mix phx.server
 
 
 # ---------------------------------------------------------------------------

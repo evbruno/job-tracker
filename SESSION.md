@@ -12,7 +12,7 @@ Update it before ending every session.
 - **Next task:** Await review of Phase 25.
 - **Overall status:** Phases 1–25 complete.
 - **Verification:** `mix precommit` passes (383 tests).
-- **Last commit:** Phase 25: Add position type and MCP application URLs.
+- **Last commit:** Merge chore/add-make-run-target.
 
 Phase 16 shifts the interface palette to evergreen and amber, updates all
 default Heroicons to solid 24px, and keeps explicit outline/mini variants
@@ -282,6 +282,17 @@ Add one entry per session, newest first, in this format:
 - **Assumptions:** Position type is one optional controlled category; blank means
   unspecified. The MCP application URL uses the configured public host and is
   never derived from client-supplied input.
+- **Blockers:** None.
+- **Next:** Await review of Phase 25.
+
+### 2026-12-02
+
+- **Done:** Added a `make run` target for the Phoenix development server, with
+  the existing `PORT` variable passed through to `mix phx.server`.
+- **Verification:** `make -n run` and `make -n run PORT=4001` show the expected
+  commands.
+- **Assumptions:** Retained the existing default port (`4000`) and kept the
+  existing default goal unchanged.
 - **Blockers:** None.
 - **Next:** Await review of Phase 25.
 
