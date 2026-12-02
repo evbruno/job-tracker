@@ -12,7 +12,7 @@ Update it before ending every session.
 - **Next task:** Review Phase 27, then plan the production data import and cutover.
 - **Overall status:** Phases 1–27 complete.
 - **Verification:** `mix precommit` passes (402 tests).
-- **Last commit:** Pending Docker image service-label update.
+- **Last commit:** `2921a26` — Phase 27.4: Set temporary Kamal service label.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -296,7 +296,7 @@ Add one entry per session, newest first, in this format:
 
 - **Done:** Changed the Docker image `service` label to `job-tracker2`.
 - **Verification:** `git diff --check` and `mix precommit` pass (402 tests).
-- **Commit:** Pending.
+- **Commit:** `2921a26` — `Phase 27.4: Set temporary Kamal service label`.
 - **Next:** Align Kamal's `service` and network alias with this label before
   deploying the temporary service.
 
