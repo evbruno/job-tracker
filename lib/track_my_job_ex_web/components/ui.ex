@@ -11,6 +11,8 @@ defmodule TrackMyJobExWeb.UI do
 
   import TrackMyJobExWeb.CoreComponents, only: [icon: 1]
 
+  alias TrackMyJobEx.JobApplications.JobApplication
+
   @status_families %{
     "interested" => "early",
     "applied" => "early",
@@ -46,6 +48,17 @@ defmodule TrackMyJobExWeb.UI do
   def fit_class("moderate"), do: "bg-amber-100 text-amber-900"
   def fit_class("poor"), do: "bg-red-100 text-red-800"
   def fit_class(_fit), do: "bg-canvas text-ink-muted"
+
+  def position_type_label("direct"), do: "Direct"
+  def position_type_label("agency"), do: "Agency"
+  def position_type_label("contract"), do: "Contract"
+  def position_type_label("freelance"), do: "Freelance"
+  def position_type_label(_position_type), do: nil
+
+  def position_type_options do
+    JobApplication.position_types()
+    |> Enum.map(&{position_type_label(&1), &1})
+  end
 
   @doc """
   Renders a status pill: a family-coloured dot followed by the status name.

@@ -41,6 +41,13 @@ defmodule TrackMyJobExWeb.ApplicationForm do
               options={[{"Good fit", "good"}, {"Moderate fit", "moderate"}, {"Poor fit", "poor"}]}
             />
             <.input
+              field={@form[:position_type]}
+              type="select"
+              label="Position type"
+              prompt="Unspecified"
+              options={position_type_options()}
+            />
+            <.input
               field={@form[:position]}
               type="text"
               label="Position"

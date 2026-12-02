@@ -19,11 +19,11 @@ defmodule TrackMyJobExWeb.MCP.Tools do
   alias TrackMyJobEx.Tags
   alias TrackMyJobExWeb.MCP.Serializer
 
-  @application_fields ~w[position company_name recruiter_name description benefits job_posting_url budget_min budget_max start_date fit]
+  @application_fields ~w[position company_name recruiter_name description benefits job_posting_url budget_min budget_max start_date fit position_type]
 
   @resume_fields ~w[title body email full_name headline phone location linkedin_url github_url portfolio_url]
 
-  @listing_fields ~w[q status company recruiter tags archived sort direction page]
+  @listing_fields ~w[q status company recruiter fit position_type tags archived sort direction page]
 
   ## Applications
 

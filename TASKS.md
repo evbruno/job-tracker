@@ -2,13 +2,45 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 24 — Position Fit
+**Current phase:** Phase 25 — Position Type and MCP Application URLs
 
-**Overall status:** Phases 1–23 complete; Phase 24 adds optional position fit.
+**Overall status:** Phases 1–25 complete.
 
-**Current milestone:** Phase 24 — Position Fit.
+**Current milestone:** Phase 25 — Position Type and MCP Application URLs.
 
-**Current task group:** Phase 24 complete.
+**Current task group:** Phase 25 complete; awaiting review.
+
+---
+
+## Phase 25 — Position Type and MCP Application URLs
+
+- [x] Add an optional `position_type` field with `direct`, `agency`, `contract`,
+  and `freelance` values; blank means unspecified.
+- [x] Add position type to application create/edit, list and details pages.
+- [x] Add a URL-backed position-type filter that combines with existing filters.
+- [x] Expose position type through MCP application create/update/list/get.
+- [x] Include an absolute HTTPS `application_url` in every serialized MCP
+  application, generated from the configured public endpoint URL.
+- [x] Add migration, context, LiveView, and MCP coverage; update product/session
+  documentation.
+- [x] Run `mix precommit`.
+
+**Acceptance criteria:**
+- Position type is optional and accepts only the four predefined values.
+- Position type is visible when set and filterable through a bookmarkable URL.
+- MCP can create, update, filter by, and read position type.
+- MCP application responses include the absolute public application URL;
+  callers cannot supply or override its host.
+- `mix precommit` passes.
+
+**Completion notes:** Added nullable `position_type` storage with inclusion
+validation and a per-user filter index. The create/edit form, application list,
+details page, bookmarkable web filter, and MCP create/update/list/get tools
+support `direct`, `agency`, `contract`, and `freelance`. MCP application
+serialization includes `application_url`, built from
+`TrackMyJobExWeb.Endpoint.url()` and the application id, so it uses the
+configured `PHX_HOST` in production and does not trust a request/client-supplied
+host. `mix precommit` passes with 383 tests.
 
 ---
 

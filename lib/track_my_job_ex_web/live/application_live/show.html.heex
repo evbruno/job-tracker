@@ -28,6 +28,13 @@
       >
         {fit_label(@application.fit)}
       </span>
+      <span
+        :if={@application.position_type}
+        id="application-position-type"
+        class="mt-2 ml-1 inline-flex rounded-full border border-rule px-2.5 py-1 text-xs font-medium text-ink-muted"
+      >
+        {position_type_label(@application.position_type)}
+      </span>
       <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">
         <span id="application-company" class="text-ink">{@application.company_name}</span>
         <span :if={@application.recruiter_name} aria-hidden="true">·</span>

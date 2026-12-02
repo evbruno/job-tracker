@@ -136,7 +136,10 @@ defmodule TrackMyJobExWeb.ApplicationLive.Index do
        %{filters | company: nil}},
       {filters.recruiter, "filter-chip-recruiter", "Recruiter: #{filters.recruiter}",
        %{filters | recruiter: nil}},
-      {filters.fit, "filter-chip-fit", "Fit: #{fit_label(filters.fit)}", %{filters | fit: nil}}
+      {filters.fit, "filter-chip-fit", "Fit: #{fit_label(filters.fit)}", %{filters | fit: nil}},
+      {filters.position_type, "filter-chip-position-type",
+       "Position type: #{position_type_label(filters.position_type)}",
+       %{filters | position_type: nil}}
     ]
     |> Enum.filter(fn {present, _id, _label, _filters} -> present end)
     |> Enum.map(fn {_present, id, label, next} ->
@@ -160,6 +163,7 @@ defmodule TrackMyJobExWeb.ApplicationLive.Index do
       "company" => filters.company,
       "recruiter" => filters.recruiter,
       "fit" => filters.fit,
+      "position_type" => filters.position_type,
       "tags" => Enum.map(filters.tags, &to_string/1),
       "archived" => archived_filter_value(filters.archived),
       "sort" => filters.sort,
@@ -179,6 +183,7 @@ defmodule TrackMyJobExWeb.ApplicationLive.Index do
       |> put_query_param("company", filters.company)
       |> put_query_param("recruiter", filters.recruiter)
       |> put_query_param("fit", filters.fit)
+      |> put_query_param("position_type", filters.position_type)
       |> put_query_param("tags", Enum.map(filters.tags, &to_string/1))
       |> put_query_param("archived", archived_query_param(filters.archived))
       |> put_query_param("sort", sort_query_value(filters.sort))
