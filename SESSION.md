@@ -12,7 +12,7 @@ Update it before ending every session.
 - **Next task:** Review Phase 27, then plan the production data import and cutover.
 - **Overall status:** Phases 1–27 complete.
 - **Verification:** `mix precommit` passes (402 tests).
-- **Last commit:** Pending Kamal/database deployment config update.
+- **Last commit:** `91acba4` — Phase 27.6: Clean up Kamal database environment.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -301,7 +301,7 @@ Add one entry per session, newest first, in this format:
   and duplicate cleartext database URL from the app environment, and aligned the
   Docker service label with the existing Kamal service name.
 - **Verification:** `mix precommit` passes (402 tests).
-- **Commit:** Pending.
+- **Commit:** `91acba4` — `Phase 27.6: Clean up Kamal database environment`.
 - **Blockers:** Confirm that the Kamal app container can resolve and reach
   `infrastructure-postgres` on a shared/private Docker network; add the password
   to the Kamal `DATABASE_URL` secret.
