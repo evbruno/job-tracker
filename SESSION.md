@@ -296,6 +296,17 @@ Add one entry per session, newest first, in this format:
 
 ### 2026-12-02
 
+- **Done:** Updated GitHub Actions checkout and cache actions to their Node.js
+  24-compatible major versions (`actions/checkout@v5` and `actions/cache@v5`).
+- **Verification:** `mix precommit` passes (402 tests). The reported deprecated
+  `xref: [exclude: ...]` setting is not present in the current repository;
+  `mix.exs` contains no `xref` configuration, so there was nothing to migrate
+  to `elixirc_options`.
+- **Commit:** Pending.
+- **Next:** Re-run CI to confirm the runner warnings are cleared.
+
+### 2026-12-02
+
 - **Done:** Set Kamal's service and network alias, plus the Docker image service
   label, to `job-tracker2` for the separate deployment.
 - **Verification:** `git diff --check` and `mix precommit` pass (402 tests).
