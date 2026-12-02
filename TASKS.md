@@ -2,13 +2,31 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 25 — Position Type and MCP Application URLs
+**Current phase:** Phase 26 — Test Coverage Reporting and Improvements
 
-**Overall status:** Phases 1–25 complete.
+**Overall status:** Phases 1–26 complete.
 
-**Current milestone:** Phase 25 — Position Type and MCP Application URLs.
+**Current milestone:** Phase 26 — Test Coverage Reporting and Improvements.
 
-**Current task group:** Phase 25 complete; awaiting review.
+**Current task group:** Phase 26 complete; awaiting review.
+
+---
+
+## Phase 26 — Test Coverage Reporting and Improvements
+
+- [x] Add `mix coverage` with ExCoveralls per-file and HTML reports.
+- [x] Upload CI coverage to Coveralls and add a README percentage badge.
+- [x] Add tests for application details actions, admin account/token flows,
+  account authorization cases, and MCP origin allow-list behavior.
+- [x] Keep coverage informational without an unreviewed percentage gate.
+- [x] Run `mix precommit`.
+
+**Completion notes:** Coverage increased from 81.10% to 86.2% with 400 passing
+tests. Targeted modules now report `ApplicationLive.Show` 91.3%, `Accounts`
+94.1%, and `MCP.Origin` 100%. Admin user and token LiveViews are at 81.6% and
+87.8%; their remaining uncovered paths include defensive branches not reachable
+through normal authorized UI flows. CI uploads results to Coveralls, which
+provides the README badge after the repository is enabled there.
 
 ---
 

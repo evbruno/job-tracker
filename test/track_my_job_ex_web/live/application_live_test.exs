@@ -267,6 +267,23 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
       assert has_element?(view, "#application-position-type", "Contract")
     end
 
+    test "validates status changes and re-renders the invalid form", %{conn: conn} do
+      user = user_fixture()
+      application = application_fixture(Scope.for_user(user))
+
+      {:ok, view, _html} =
+        conn |> log_in_user(user) |> live(~p"/applications/#{application.id}")
+
+      view
+      |> form("#status-change-form", %{
+        "status_change" => %{"status_id" => "", "notes" => "A note"}
+      })
+      |> render_change()
+
+      assert has_element?(view, "#status-change-form")
+      assert has_element?(view, "#status_change_status_id")
+    end
+
     test "another user's application behaves as not found", %{conn: conn} do
       user = user_fixture()
       other_user = user_fixture()
@@ -276,6 +293,57 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
                conn |> log_in_user(user) |> live(~p"/applications/#{application.id}")
 
       assert flash["error"] == "Application not found."
+    end
+
+    test "archives and unarchives the application", %{conn: conn} do
+      user = user_fixture()
+      scope = Scope.for_user(user)
+      application = application_fixture(scope)
+
+      {:ok, view, _html} =
+        conn |> log_in_user(user) |> live(~p"/applications/#{application.id}")
+
+      view |> element("#archive-application") |> render_click()
+
+      assert has_element?(view, "#flash-info", "Application archived.")
+      assert JobApplications.get_application!(scope, application.id).archived_at
+      assert has_element?(view, "#unarchive-application")
+
+      view |> element("#unarchive-application") |> render_click()
+
+      assert has_element?(view, "#flash-info", "Application unarchived.")
+      assert is_nil(JobApplications.get_application!(scope, application.id).archived_at)
+      assert has_element?(view, "#archive-application")
+    end
+
+    test "does not archive an application deleted after the page was loaded", %{conn: conn} do
+      user = user_fixture()
+      scope = Scope.for_user(user)
+      application = application_fixture(scope)
+
+      {:ok, view, _html} =
+        conn |> log_in_user(user) |> live(~p"/applications/#{application.id}")
+
+      {:ok, _deleted} = JobApplications.delete_application(scope, application)
+
+      view |> element("#archive-application") |> render_click()
+
+      assert_redirect(view, ~p"/applications")
+    end
+
+    test "does not delete an application deleted after the page was loaded", %{conn: conn} do
+      user = user_fixture()
+      scope = Scope.for_user(user)
+      application = application_fixture(scope)
+
+      {:ok, view, _html} =
+        conn |> log_in_user(user) |> live(~p"/applications/#{application.id}")
+
+      {:ok, _deleted} = JobApplications.delete_application(scope, application)
+
+      render_click(view, "delete", %{})
+
+      assert_redirect(view, ~p"/applications")
     end
   end
 

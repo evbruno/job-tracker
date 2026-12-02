@@ -7,12 +7,18 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 25 — Position Type and MCP Application URLs.
-- **Current task group:** Phase 25 complete.
-- **Next task:** Await review of Phase 25.
-- **Overall status:** Phases 1–25 complete.
-- **Verification:** `mix precommit` passes (383 tests).
-- **Last commit:** Merge chore/add-make-run-target.
+- **Current phase:** Phase 26 — Test Coverage Reporting and Improvements.
+- **Current task group:** Phase 26 complete.
+- **Next task:** Await review of Phase 26.
+- **Overall status:** Phases 1–26 complete.
+- **Verification:** `mix precommit` passes (400 tests); coverage is 86.25%.
+- **Last commit:** Phase 26: Add test coverage reporting.
+
+Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
+per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
+coverage to Coveralls for the README percentage badge; the repository must be
+enabled on Coveralls for the badge to populate. Coverage is informational and
+has no minimum threshold.
 
 Phase 16 shifts the interface palette to evergreen and amber, updates all
 default Heroicons to solid 24px, and keeps explicit outline/mini variants
@@ -269,6 +275,31 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-02
+
+- **Done:** Configured ExCoveralls, switched local coverage to its HTML report,
+  uploaded CI reports to Coveralls, and added the Coveralls percentage badge to
+  the README. Updated the Phase 26 notes and handoff.
+- **Verification:** `mix format --check-formatted` and `mix precommit` pass with
+  400 tests; `mix coverage` reports 86.2% total.
+- **Assumptions:** The repository needs to be enabled on Coveralls for uploaded
+  results and the badge to display.
+- **Blockers:** None.
+- **Next:** Enable `evbruno/job-tracker` on Coveralls, then review Phase 26.
+
+### 2026-12-02
+
+- **Done:** Added built-in executable-line coverage via `mix coverage`, enabled
+  it in CI, documented the command and module HTML reports, and retained the
+  metric without setting a minimum threshold. The tutorial's partitioned LCOV
+  merging was not needed because CI has a single test job.
+- **Verification:** `mix format --check-formatted`, `mix coverage`, and
+  `mix precommit` pass. Baseline coverage is 81.10%; 383 tests pass.
+- **Assumptions:** Coverage is informational for now; no minimum percentage was
+  requested.
+- **Blockers:** None.
+- **Next:** Review Phase 26.
 
 ### 2026-12-02
 
