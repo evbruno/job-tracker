@@ -17,6 +17,7 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
   @max_company_name 255
   @max_recruiter_name 255
   @max_description 20_000
+  @fits ~w(good moderate poor)
 
   schema "job_applications" do
     field :position, :string
@@ -28,6 +29,7 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
     field :budget_min, :integer
     field :budget_max, :integer
     field :start_date, :date
+    field :fit, :string
     field :archived_at, :utc_datetime
 
     belongs_to :status, Status
@@ -66,7 +68,8 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
       :recruiter_name,
       :budget_min,
       :budget_max,
-      :start_date
+      :start_date,
+      :fit
     ])
     |> trim_and_normalize()
     |> validate_required([:position, :company_name])
@@ -74,6 +77,7 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
     |> validate_length(:company_name, max: @max_company_name)
     |> validate_length(:recruiter_name, max: @max_recruiter_name)
     |> validate_length(:description, max: @max_description)
+    |> validate_inclusion(:fit, @fits)
     |> validate_job_posting_url()
     |> validate_budget()
   end

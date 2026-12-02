@@ -7,11 +7,11 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 23 — Prevent Mobile Safari Form Zoom.
-- **Current task group:** Phase 23 complete.
-- **Next task:** Await review of Phase 23.
-- **Overall status:** Phases 1–23 complete.
-- **Verification:** `mix assets.build` and `mix precommit` pass (376 tests).
+- **Current phase:** Phase 24 — Position Fit.
+- **Current task group:** Phase 24 complete.
+- **Next task:** Await review of Phase 24.
+- **Overall status:** Phases 1–24 complete.
+- **Verification:** `mix precommit` passes (379 tests).
 - **Last commit:** Phase 22: Improve mobile application listing.
 
 Phase 16 shifts the interface palette to evergreen and amber, updates all
@@ -32,6 +32,11 @@ defaults to that issuer's `/mcp`. OAuth metadata endpoint construction is
 slash-safe.
 
 ## Assumptions Made
+
+- 2026-12-02 — Position fit is an optional application field with `good`,
+  `moderate`, and `poor` values; blank means not rated. It is separate from
+  hiring status, highlighted next to the title, filterable in the application
+  list, and available through MCP create/update/read.
 
 - 2026-12-01 — Benefits and perks are one optional plain-text application field,
   trimmed on save and shown on the application details page. The value is
@@ -258,6 +263,18 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-02
+
+- **Done:** Phase 24 — added optional position fit (`good`, `moderate`, `poor`),
+  form editing, highlighted labels by the title on list/details, URL-backed
+  fit filtering and active filter chips, and MCP create/update/read support.
+- **Verification:** `mix precommit` passes with 379 tests; Credo strict reports
+  no issues.
+- **Assumptions:** Blank fit means not rated. Fit labels use green, amber, and
+  red treatments respectively and remain text-labeled.
+- **Blockers:** None.
+- **Next:** Await review of Phase 24.
 
 ### 2026-12-01
 

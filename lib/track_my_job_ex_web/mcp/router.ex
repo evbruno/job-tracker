@@ -124,6 +124,8 @@ defmodule TrackMyJobExWeb.MCP.Router do
     field :start_date, :string,
       description: "Optional start date (ISO 8601, YYYY-MM-DD) for a previously applied job."
 
+    field :fit, :string, description: "Optional position fit: good, moderate, or poor."
+
     field :tag_ids, {:array, :integer},
       description: "Ids of existing tags owned by the caller to link."
 
@@ -148,6 +150,7 @@ defmodule TrackMyJobExWeb.MCP.Router do
     field :budget_max, :integer, description: "Maximum budget (whole units); blank clears it."
 
     field :start_date, :string, description: "Start date (ISO 8601, YYYY-MM-DD); blank clears it."
+    field :fit, :string, description: "Position fit: good, moderate, poor; blank clears it."
 
     field :tag_ids, {:array, :integer},
       description:

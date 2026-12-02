@@ -19,6 +19,7 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
       scope = Scope.for_user(user)
       older = application_fixture(scope, %{position: "Older role", company_name: "Acme"})
       newer = application_fixture(scope, %{position: "Newer role", company_name: "Beta"})
+      rated = application_fixture(scope, %{position: "Rated role", fit: "good"})
 
       other_user = user_fixture()
       other = application_fixture(Scope.for_user(other_user), %{position: "Other role"})
@@ -50,14 +51,35 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
 
       assert has_element?(view, "#applications-#{newer.id}-created-at")
 
+      assert has_element?(view, "#applications-#{rated.id}-fit", "Good fit")
+
       document = LazyHTML.from_fragment(render(view))
 
       assert document
              |> LazyHTML.query("#applications > div")
              |> LazyHTML.attribute("id") == [
+               "applications-#{rated.id}",
                "applications-#{newer.id}",
                "applications-#{older.id}"
              ]
+    end
+
+    test "filters applications by fit and preserves it in the URL", %{conn: conn} do
+      user = user_fixture()
+      scope = Scope.for_user(user)
+      good = application_fixture(scope, %{fit: "good"})
+      _moderate = application_fixture(scope, %{fit: "moderate"})
+
+      {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/applications")
+
+      view
+      |> form("#application-filters", %{"fit" => "good"})
+      |> render_change()
+
+      assert_patch(view, ~p"/applications?fit=good")
+      assert has_element?(view, "#applications-#{good.id}")
+      assert has_element?(view, "#filter-fit")
+      assert has_element?(view, "#filter-chip-fit", "Fit: Good fit")
     end
 
     test "renders creation timestamps in the user's detected time zone", %{conn: conn} do

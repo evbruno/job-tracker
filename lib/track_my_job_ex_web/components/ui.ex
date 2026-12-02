@@ -37,6 +37,16 @@ defmodule TrackMyJobExWeb.UI do
   def status_family(slug) when is_binary(slug), do: Map.get(@status_families, slug, "early")
   def status_family(_slug), do: "early"
 
+  def fit_label("good"), do: "Good fit"
+  def fit_label("moderate"), do: "Moderate fit"
+  def fit_label("poor"), do: "Poor fit"
+  def fit_label(_fit), do: nil
+
+  def fit_class("good"), do: "bg-emerald-100 text-emerald-800"
+  def fit_class("moderate"), do: "bg-amber-100 text-amber-900"
+  def fit_class("poor"), do: "bg-red-100 text-red-800"
+  def fit_class(_fit), do: "bg-canvas text-ink-muted"
+
   @doc """
   Renders a status pill: a family-coloured dot followed by the status name.
 

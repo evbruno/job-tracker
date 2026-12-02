@@ -62,6 +62,8 @@ Fields:
   maximum. Blank values are stored as `NULL`.
 - Start date (optional date): when the user applied or started the process.
   Used to track opportunities applied to in the past.
+- Position fit (optional): `Good`, `Moderate`, or `Poor`; blank means not rated.
+  This is the user's assessment of the role, separate from application status.
 - Archived timestamp (system-managed): when set, the application is hidden
   from the default listing. Archiving is reversible.
 - Current application status.
@@ -206,8 +208,11 @@ Requirements:
 - Filter by status.
 - Filter by company.
 - Filter by recruiter.
+- Filter by position fit.
 - Filter by tags.
 - Search by position or company.
+- Fit is displayed as a highlighted label beside the position title in the
+  application list and details page.
 - Sort by start date, creation date, and last update.
 
 Behavior:
@@ -231,6 +236,7 @@ Behavior:
 
 The details page displays:
 - Position and job description.
+- Position fit, when rated.
 - Job posting URL.
 - Company name.
 - Recruiter name (if any).

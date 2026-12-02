@@ -44,6 +44,17 @@
       <div class="lg:col-span-2">
         <.input
           type="select"
+          name="fit"
+          id="filter-fit"
+          label="Fit"
+          prompt="All fits"
+          options={[{"Good fit", "good"}, {"Moderate fit", "moderate"}, {"Poor fit", "poor"}]}
+          value={@filters.fit}
+        />
+      </div>
+      <div class="lg:col-span-2">
+        <.input
+          type="select"
           name="company"
           id="filter-company"
           label="Company"
@@ -207,6 +218,16 @@
           <h2 id={"#{dom_id}-position"} class="truncate text-[15px] font-medium text-ink">
             {application.position}
           </h2>
+          <span
+            :if={application.fit}
+            id={"#{dom_id}-fit"}
+            class={[
+              "mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold",
+              fit_class(application.fit)
+            ]}
+          >
+            {fit_label(application.fit)}
+          </span>
           <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-muted">
             <span
               id={"#{dom_id}-company"}

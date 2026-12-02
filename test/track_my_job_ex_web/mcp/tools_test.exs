@@ -33,6 +33,7 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
           "position" => "Senior Engineer",
           "company_name" => "Acme Corp",
           "recruiter_name" => "Jane",
+          "fit" => "moderate",
           "description" => "Build things",
           "job_posting_url" => "https://example.com/jobs/1",
           "tag_ids" => [],
@@ -45,6 +46,7 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
       assert application["position"] == "Senior Engineer"
       assert application["company_name"] == "Acme Corp"
       assert application["recruiter_name"] == "Jane"
+      assert application["fit"] == "moderate"
       assert application["status"]["slug"] == "interested"
       assert application["tags"] |> Enum.map(& &1["name"]) |> Enum.sort() == ["elixir", "remote"]
 
@@ -64,17 +66,20 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
         call_tool(session, :applications_update, %{
           "id" => app.id,
           "position" => "Staff Engineer",
+          "fit" => "good",
           "tag_ids" => [tag.id]
         })
 
       assert not failed?(result)
       updated = result.structuredContent["application"]
       assert updated["position"] == "Staff Engineer"
+      assert updated["fit"] == "good"
       assert Enum.map(updated["tags"], & &1["id"]) == [tag.id]
 
       # get
       got = call_tool(session, :applications_get, %{"id" => app.id})
       assert got.structuredContent["application"]["position"] == "Staff Engineer"
+      assert got.structuredContent["application"]["fit"] == "good"
 
       # change status
       statuses = call_tool(session, :statuses_list, %{})

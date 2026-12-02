@@ -2,14 +2,39 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 23 — Prevent Mobile Safari Form Zoom
+**Current phase:** Phase 24 — Position Fit
 
-**Overall status:** Phases 1–22 complete; Phase 23 prevents unwanted mobile
-Safari form-focus zoom.
+**Overall status:** Phases 1–23 complete; Phase 24 adds optional position fit.
 
-**Current milestone:** Phase 23 — Prevent mobile Safari form zoom.
+**Current milestone:** Phase 24 — Position Fit.
 
-**Current task group:** Phase 23, implementation and verification.
+**Current task group:** Phase 24 complete.
+
+---
+
+## Phase 24 — Position Fit
+
+- [x] Store optional fit as `good`, `moderate`, or `poor`; blank means not rated.
+- [x] Add fit selection to application create/edit and a visible label beside
+  position titles on the list and details pages.
+- [x] Add a URL-backed fit filter that combines with existing filters.
+- [x] Expose fit through MCP application create/update/read.
+- [x] Add context, LiveView, and MCP coverage; update product/session docs.
+- [x] Run `mix precommit`.
+
+**Acceptance criteria:**
+- Fit is optional and accepts only the three predefined values.
+- Fit is distinct from application status and is visible when set.
+- The fit filter is bookmarkable and combines with other filters.
+- MCP can create, update, and read fit.
+- `mix precommit` passes.
+
+**Completion notes:** Added a nullable `fit` value with `good`, `moderate`, and
+`poor` validation. The application form edits it, colored text labels appear
+beside rated position titles in the list and details view, and a `fit` URL
+parameter filters the list and participates in active-filter chips. MCP
+application create/update/read supports the value. `mix precommit` passes with
+379 tests.
 
 ---
 

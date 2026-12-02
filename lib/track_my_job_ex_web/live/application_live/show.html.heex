@@ -18,6 +18,16 @@
       <h1 class="mt-2 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
         {@application.position}
       </h1>
+      <span
+        :if={@application.fit}
+        id="application-fit"
+        class={[
+          "mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold",
+          fit_class(@application.fit)
+        ]}
+      >
+        {fit_label(@application.fit)}
+      </span>
       <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">
         <span id="application-company" class="text-ink">{@application.company_name}</span>
         <span :if={@application.recruiter_name} aria-hidden="true">·</span>

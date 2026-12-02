@@ -170,6 +170,7 @@ defmodule TrackMyJobEx.JobApplications do
       status: normalize_status(Map.get(params, "status")),
       company: normalize_text(Map.get(params, "company")),
       recruiter: normalize_text(Map.get(params, "recruiter")),
+      fit: normalize_fit(Map.get(params, "fit")),
       tags: normalize_tag_ids(scope, Map.get(params, "tags")),
       archived: normalize_archived(Map.get(params, "archived")),
       sort: normalize_sort(Map.get(params, "sort")),
@@ -785,6 +786,7 @@ defmodule TrackMyJobEx.JobApplications do
     |> filter_by_text(:company_name, filters.company)
     |> filter_by_text(:recruiter_name, filters.recruiter)
     |> filter_by_status(filters.status)
+    |> filter_by_fit(filters.fit)
     |> filter_by_tags(filters.tags)
     |> filter_by_archived(filters.archived)
   end
@@ -822,6 +824,9 @@ defmodule TrackMyJobEx.JobApplications do
 
     where(query, [application], application.status_id in subquery(status_ids))
   end
+
+  defp filter_by_fit(query, nil), do: query
+  defp filter_by_fit(query, fit), do: where(query, [application], application.fit == ^fit)
 
   defp filter_by_archived(query, :active) do
     where(query, [application], is_nil(application.archived_at))
@@ -872,7 +877,10 @@ defmodule TrackMyJobEx.JobApplications do
 
   defp filters_active?(filters) do
     filters.tags != [] or
-      Enum.any?([filters.q, filters.status, filters.company, filters.recruiter], &is_binary/1) or
+      Enum.any?(
+        [filters.q, filters.status, filters.company, filters.recruiter, filters.fit],
+        &is_binary/1
+      ) or
       filters.archived != :active
   end
 
@@ -892,6 +900,9 @@ defmodule TrackMyJobEx.JobApplications do
   end
 
   defp normalize_status(_value), do: nil
+
+  defp normalize_fit(value) when value in ["good", "moderate", "poor"], do: value
+  defp normalize_fit(_value), do: nil
 
   defp normalize_archived(value) when value in [true, "true", "1", "archived"] do
     :archived

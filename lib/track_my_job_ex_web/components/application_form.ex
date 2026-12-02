@@ -34,6 +34,13 @@ defmodule TrackMyJobExWeb.ApplicationForm do
           </div>
           <div class="grid gap-4 px-4 py-4 sm:grid-cols-2">
             <.input
+              field={@form[:fit]}
+              type="select"
+              label="Position fit"
+              prompt="Not rated"
+              options={[{"Good fit", "good"}, {"Moderate fit", "moderate"}, {"Poor fit", "poor"}]}
+            />
+            <.input
               field={@form[:position]}
               type="text"
               label="Position"

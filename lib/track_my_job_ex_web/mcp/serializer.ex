@@ -28,6 +28,7 @@ defmodule TrackMyJobExWeb.MCP.Serializer do
       "budget_min" => application.budget_min,
       "budget_max" => application.budget_max,
       "start_date" => date(application.start_date),
+      "fit" => application.fit,
       "archived_at" => datetime(application.archived_at),
       "status" => status(application.status),
       "tags" => tags(application.tags),

@@ -87,6 +87,24 @@ defmodule TrackMyJobEx.JobApplicationsTest do
       assert fetched.status.slug == "interested"
     end
 
+    test "stores optional fit and rejects unknown categories", %{scope: scope} do
+      assert {:ok, application} =
+               JobApplications.create_application(
+                 scope,
+                 JobApplicationsFixtures.valid_application_attributes(%{fit: "good"})
+               )
+
+      assert application.fit == "good"
+
+      assert {:error, changeset} =
+               JobApplications.create_application(
+                 scope,
+                 JobApplicationsFixtures.valid_application_attributes(%{fit: "excellent"})
+               )
+
+      assert errors_on(changeset).fit != []
+    end
+
     test "creates the initial Interested history record atomically", %{scope: scope} do
       attrs = JobApplicationsFixtures.valid_application_attributes()
 
@@ -961,6 +979,20 @@ defmodule TrackMyJobEx.JobApplicationsTest do
       assert application_ids(scope, %{"status" => ""}) == [applied.id, interested.id]
     end
 
+    test "filters by fit and combines it with other filters", %{scope: scope} do
+      good = application_for(scope, "Engineer", "Acme Corp")
+      moderate = application_for(scope, "Designer", "Acme Corp")
+      _poor = application_for(scope, "Manager", "Beta Inc")
+      {:ok, _} = JobApplications.update_application(scope, good, %{fit: "good"})
+      {:ok, _} = JobApplications.update_application(scope, moderate, %{fit: "moderate"})
+
+      assert application_ids(scope, %{"fit" => "good"}) == [good.id]
+      assert application_ids(scope, %{"fit" => "moderate"}) == [moderate.id]
+      assert application_ids(scope, %{"fit" => "poor"}) == []
+      assert application_ids(scope, %{"fit" => "good", "company" => "Beta Inc"}) == []
+      assert JobApplications.normalize_filters(scope, %{"fit" => "invalid"}).fit == nil
+    end
+
     test "filters by company and recruiter case-insensitively", %{scope: scope} do
       acme = application_for(scope, "Engineer", "Acme Corp", "Jane Recruiter")
       beta = application_for(scope, "Manager", "Beta Inc", "Bob Recruiter")
@@ -1078,6 +1110,7 @@ defmodule TrackMyJobEx.JobApplicationsTest do
                status: nil,
                company: nil,
                recruiter: nil,
+               fit: nil,
                tags: [],
                archived: :active,
                sort: "start_date",
