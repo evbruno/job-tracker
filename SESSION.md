@@ -12,7 +12,7 @@ Update it before ending every session.
 - **Next task:** Review Phase 27, then plan the production data import and cutover.
 - **Overall status:** Phases 1–27 complete.
 - **Verification:** `mix precommit` passes (402 tests).
-- **Last commit:** Pending Phase 27 commit.
+- **Last commit:** `8c3e27b` — Phase 27: Migrate application to PostgreSQL.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -303,6 +303,7 @@ Add one entry per session, newest first, in this format:
   SQLite importer integration test verifies relational records, id preservation,
   serial sequence advancement, and refusal to overwrite a non-empty target.
   `mix precommit` passes with 402 tests.
+- **Commit:** `8c3e27b` — `Phase 27: Migrate application to PostgreSQL`.
 - **Assumptions:** See the Phase 27 decisions in Assumptions Made above.
 - **Blockers:** Production PostgreSQL provisioning, secret injection, source
   backup/import, DNS/TLS, and traffic cutover remain operator actions.
