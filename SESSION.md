@@ -12,7 +12,7 @@ Update it before ending every session.
 - **Next task:** Review Phase 27, then plan the production data import and cutover.
 - **Overall status:** Phases 1–27 complete.
 - **Verification:** `mix precommit` passes (402 tests).
-- **Last commit:** `80e36d7` — Phase 27.2: Pin Postgrex compatible range.
+- **Last commit:** Pending Docker image service-label update.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -291,6 +291,14 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-02
+
+- **Done:** Changed the Docker image `service` label to `job-tracker2`.
+- **Verification:** `git diff --check` and `mix precommit` pass (402 tests).
+- **Commit:** Pending.
+- **Next:** Align Kamal's `service` and network alias with this label before
+  deploying the temporary service.
 
 ### 2026-12-02
 
