@@ -11,7 +11,8 @@ defmodule TrackMyJobEx.MixProject do
       aliases: aliases(),
       deps: deps(),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
-      listeners: [Phoenix.CodeReloader]
+      listeners: [Phoenix.CodeReloader],
+      test_coverage: [summary: [threshold: 0]]
     ]
   end
 
@@ -27,7 +28,7 @@ defmodule TrackMyJobEx.MixProject do
 
   def cli do
     [
-      preferred_envs: [precommit: :test]
+      preferred_envs: [coverage: :test, precommit: :test]
     ]
   end
 
@@ -98,6 +99,7 @@ defmodule TrackMyJobEx.MixProject do
         "esbuild track_my_job_ex --minify",
         "phx.digest"
       ],
+      coverage: ["test --cover"],
       precommit: [
         "compile --warnings-as-errors",
         "deps.unlock --unused",

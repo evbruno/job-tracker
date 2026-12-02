@@ -11,8 +11,13 @@ Update it before ending every session.
 - **Current task group:** Phase 25 complete.
 - **Next task:** Await review of Phase 25.
 - **Overall status:** Phases 1–25 complete.
-- **Verification:** `mix precommit` passes (383 tests).
+- **Verification:** `mix precommit` passes (383 tests); coverage is 81.10%.
 - **Last commit:** Merge chore/add-make-run-target.
+
+Coverage tooling is available through `mix coverage`. It uses Elixir's built-in
+line coverage, prints per-module and total percentages, and writes
+`cover/index.html`. CI runs this command; coverage is informational and has no
+minimum threshold.
 
 Phase 16 shifts the interface palette to evergreen and amber, updates all
 default Heroicons to solid 24px, and keeps explicit outline/mini variants
@@ -269,6 +274,19 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-02
+
+- **Done:** Added built-in executable-line coverage via `mix coverage`, enabled
+  it in CI, documented the command and HTML report, and retained the metric
+  without setting a minimum threshold. The tutorial's partitioned LCOV merging
+  was not needed because CI has a single test job.
+- **Verification:** `mix format --check-formatted`, `mix coverage`, and
+  `mix precommit` pass. Coverage is 81.10%; 383 tests pass.
+- **Assumptions:** Coverage is informational for now; no minimum percentage was
+  requested.
+- **Blockers:** None.
+- **Next:** Review the coverage tooling change.
 
 ### 2026-12-02
 

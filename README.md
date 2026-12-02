@@ -175,6 +175,17 @@ allowed to call the endpoint are configured through `MCP_ALLOWED_ORIGINS`.
 mix test
 ```
 
+Run the full test suite with line coverage enabled:
+
+```sh
+mix coverage
+```
+
+The command prints per-module and total coverage and generates an HTML report
+at `cover/index.html`. Coverage is informational; CI does not enforce a
+minimum percentage. Elixir's built-in coverage tracks executable lines, so
+coverage is a guide to test gaps rather than a measure of test quality.
+
 Tests use ExUnit and `Ecto.Adapters.SQL.Sandbox`. SQLite allows a single writer
 at a time; if a database test is affected by lock contention, run it
 synchronously (`async: false`).
