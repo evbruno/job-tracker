@@ -12,7 +12,7 @@ Update it before ending every session.
 - **Next task:** Await review of Phase 24.
 - **Overall status:** Phases 1–24 complete.
 - **Verification:** `mix precommit` passes (379 tests).
-- **Last commit:** Phase 22: Improve mobile application listing.
+- **Last commit:** Makefile: Add run target.
 
 Phase 16 shifts the interface palette to evergreen and amber, updates all
 default Heroicons to solid 24px, and keeps explicit outline/mini variants
@@ -263,6 +263,17 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-02
+
+- **Done:** Added a `make run` target for the Phoenix development server, with
+  the existing `PORT` variable passed through to `mix phx.server`.
+- **Verification:** `make -n run` and `make -n run PORT=4001` show the expected
+  commands.
+- **Assumptions:** Retained the existing default port (`4000`) and kept the
+  existing default goal unchanged.
+- **Blockers:** None.
+- **Next:** Await review of Phase 24.
 
 ### 2026-12-02
 
