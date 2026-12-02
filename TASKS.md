@@ -18,7 +18,7 @@
 - [x] Preserve versioned migrations and make them PostgreSQL-compatible.
 - [x] Add a safe, transactional Mix task to import all data from SQLite.
 - [x] Make the normal seed flow create usable demo data.
-- [x] Configure the temporary public host `jobtracker2.bruno.api.br`.
+- [x] Configure the public host `jobs.bruno.xyz.br`.
 - [x] Update CI, setup, deployment, and database documentation.
 - [x] Test PostgreSQL migrations, the full suite, seed flow, and SQLite import.
 - [x] Run `mix precommit`.
@@ -30,7 +30,7 @@
   import refuses to overwrite existing destination data and rolls back failures.
 - `mix ecto.setup` creates demo data and the application works on PostgreSQL.
 - Production configuration uses `DATABASE_URL` and
-  `PHX_HOST=jobtracker2.bruno.api.br`.
+  `PHX_HOST=jobs.bruno.xyz.br`.
 - `mix precommit` passes.
 
 **Completion notes:** The application Repo and all default environments use
@@ -46,8 +46,7 @@ applications. Configured the temporary host in deploy/runtime settings and
 enabled PostgreSQL service-backed CI. The full suite and importer integration
 test pass; `mix precommit` passes with 402 tests.
 The Postgrex dependency is constrained to the compatible `~> 0.23.0` series.
-The Docker image service label is set to `job-tracker2` for the temporary
-Kamal service identity.
+The Docker image service label matches the Kamal service `job-tracker`.
 
 ---
 

@@ -12,7 +12,7 @@ Update it before ending every session.
 - **Next task:** Review Phase 27, then plan the production data import and cutover.
 - **Overall status:** Phases 1–27 complete.
 - **Verification:** `mix precommit` passes (402 tests).
-- **Last commit:** `2921a26` — Phase 27.4: Set temporary Kamal service label.
+- **Last commit:** Pending Kamal/database deployment config update.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -52,8 +52,10 @@ slash-safe.
   with source statuses to preserve ids, and refuses any target containing
   application data. The import is one transaction and leaves the source file
   untouched.
-- 2026-12-02 — The deployment host, Phoenix host, and MCP browser origin use the
-  temporary `jobtracker2.bruno.api.br` hostname.
+- 2026-12-02 — The currently configured production hostname is
+  `jobs.bruno.xyz.br`; Kamal service and Docker label remain `job-tracker`.
+  PostgreSQL connection credentials are supplied only through the Kamal
+  `DATABASE_URL` secret; PostgreSQL initialization variables are not app env.
 
 - 2026-12-02 — Position type is one optional category with the values `Direct`,
   `Agency`, `Contract`, and `Freelance`; blank means unspecified. Agency is the
@@ -291,6 +293,19 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-02
+
+- **Done:** Updated the Kamal deployment settings to the user-provided
+  `jobs.bruno.xyz.br` hostname, removed PostgreSQL container bootstrap variables
+  and duplicate cleartext database URL from the app environment, and aligned the
+  Docker service label with the existing Kamal service name.
+- **Verification:** `mix precommit` passes (402 tests).
+- **Commit:** Pending.
+- **Blockers:** Confirm that the Kamal app container can resolve and reach
+  `infrastructure-postgres` on a shared/private Docker network; add the password
+  to the Kamal `DATABASE_URL` secret.
+- **Next:** Complete network reachability and secret provisioning before redeploy.
 
 ### 2026-12-02
 

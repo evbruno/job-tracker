@@ -47,7 +47,7 @@ These are called out again in [Operator checklist](#operator-checklist).
 |---|---|---|---|
 | `SECRET_KEY_BASE` | Yes (prod) | none — boot fails | Signs cookies and other secrets. Generate with `mix phx.gen.secret`. |
 | `DATABASE_URL` | Yes (prod) | none — boot fails | PostgreSQL connection URL. Store credentials in a secret manager. |
-| `PHX_HOST` | Recommended | `jobtracker2.bruno.api.br` | Public host used for URL generation and HSTS. |
+| `PHX_HOST` | Recommended | `jobs.bruno.xyz.br` | Public host used for URL generation and HSTS. |
 | `MCP_OAUTH_ISSUER_URL` | No | `https://$PHX_HOST` in production; `http://localhost:$PORT/` in development | Exact OAuth issuer identifier advertised in authorization-server metadata. Set this when the externally visible issuer differs from the default. |
 | `MCP_RESOURCE_URL` | No | `https://$PHX_HOST/mcp` | Canonical OAuth audience identifier for the publicly reachable MCP endpoint. Set this when the public URL differs from this default. |
 | `PORT` | No | `4000` | HTTP listen port inside the container/host; in development it also determines the default OAuth issuer and MCP resource URL. |
@@ -87,7 +87,7 @@ Start the server:
 ```sh
 SECRET_KEY_BASE="$(mix phx.gen.secret)" \
 DATABASE_URL="$DATABASE_URL" \
-PHX_HOST=jobtracker2.bruno.api.br \
+PHX_HOST=jobs.bruno.xyz.br \
 PORT=4000 \
 bin/server
 ```
@@ -104,7 +104,7 @@ docker build -t job-tracker:$(git rev-parse --short HEAD) .
 docker run -d --name job-tracker \
   -p 4000:4000 \
   -e SECRET_KEY_BASE="$SECRET_KEY_BASE" \
-  -e PHX_HOST=jobtracker2.bruno.api.br \
+  -e PHX_HOST=jobs.bruno.xyz.br \
   -e DATABASE_URL="$DATABASE_URL" \
   job-tracker:$(git rev-parse --short HEAD)
 ```
@@ -326,7 +326,7 @@ Complete these outside the repository before going live:
 - [ ] Point a real domain at the load balancer and provision a TLS certificate.
 - [ ] Provision PostgreSQL and store `DATABASE_URL` in a secret manager.
 - [ ] Store `SECRET_KEY_BASE` in a secret manager; never in Git.
-- [ ] Configure `PHX_HOST=jobtracker2.bruno.api.br`, `DATABASE_URL`, and `PORT`.
+- [ ] Configure `PHX_HOST=jobs.bruno.xyz.br`, `DATABASE_URL`, and `PORT`.
 - [ ] Run `bin/migrate` and verify `/health` returns `200`.
 - [ ] Confirm HTTPS redirect, HSTS, and `Secure` cookies through the real proxy.
 - [ ] Schedule backups, test a restore, and configure off-site encrypted copies.

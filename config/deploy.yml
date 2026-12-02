@@ -12,7 +12,7 @@ servers:
 
 proxy:
   ssl: true
-  host: jobtracker2.bruno.api.br
+  host: jobs.bruno.xyz.br
   app_port: 4000
   healthcheck:
     path: /health
@@ -25,8 +25,8 @@ registry:
 
 env:
   clear:
-    PHX_HOST: jobtracker2.bruno.api.br
-    MCP_ALLOWED_ORIGINS: https://jobtracker2.bruno.api.br
+    PHX_HOST: jobs.bruno.xyz.br
+    MCP_ALLOWED_ORIGINS: https://jobs.bruno.xyz.br
     RELEASE_DISTRIBUTION: name
     RELEASE_NODE: track_my_job_ex@127.0.0.1
   secret:

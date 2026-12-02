@@ -86,7 +86,7 @@ if config_env() == :prod do
       You can generate one by calling: mix phx.gen.secret
       """
 
-  host = System.get_env("PHX_HOST") || "jobtracker2.bruno.api.br"
+  host = System.get_env("PHX_HOST") || "jobs.bruno.xyz.br"
   issuer_url = System.get_env("MCP_OAUTH_ISSUER_URL") || "https://" <> host
 
   config :track_my_job_ex,
