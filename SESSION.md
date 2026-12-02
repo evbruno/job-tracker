@@ -12,7 +12,7 @@ Update it before ending every session.
 - **Next task:** Review Phase 27, then plan the production data import and cutover.
 - **Overall status:** Phases 1–27 complete.
 - **Verification:** `mix precommit` passes (402 tests).
-- **Last commit:** Pending Kamal service identity commit.
+- **Last commit:** `733b5f0` — Phase 27.8: Set distinct Kamal service identity.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -299,7 +299,7 @@ Add one entry per session, newest first, in this format:
 - **Done:** Set Kamal's service and network alias, plus the Docker image service
   label, to `job-tracker2` for the separate deployment.
 - **Verification:** `git diff --check` and `mix precommit` pass (402 tests).
-- **Commit:** Pending.
+- **Commit:** `733b5f0` — `Phase 27.8: Set distinct Kamal service identity`.
 - **Next:** Verify the deployed app container's private network route to
   `infrastructure-postgres` and configure the `DATABASE_URL` secret.
 
