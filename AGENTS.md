@@ -14,6 +14,9 @@ ownership section 4).
 
 ## Workflow
 
+- Isolate all work from the shared/default branch. Use a worktree for substantial
+  or parallel tasks; use a feature branch for smaller, self-contained changes.
+  Do not make task changes directly on the shared/default branch.
 - Work on one task at a time. Follow the Development Rules in `TASKS.md`.
 - Do not add features that are not in `PRODUCT.md`. Ask instead.
 - A task is done only when `mix precommit` passes.
