@@ -82,13 +82,11 @@ These follow from `PRODUCT.md` and are recorded rather than silently fixed:
 - **No MFA.** Not in scope.
 - **No self-service password reset.** Out of scope; administrators provision
   accounts and can reset passwords operationally.
-- **Single-node SQLite.** There is no built-in replication or automatic
-  failover. Recovery relies on backups and redeploying the release.
+- **Database availability.** PostgreSQL backup, replication, and failover
+  depend on the selected provider and its operator configuration.
 - **No application-level encryption at rest.** Use encrypted disks/volumes and
   encrypted, access-controlled backups.
 - **Unauthenticated `/health`.** Intentional; it exposes only `ok`/`unavailable`.
-- **No administrative UI.** User provisioning is an operator task through the
-  Mix task.
 
 ### Operator-only controls
 
@@ -199,7 +197,7 @@ write raises/returns an error without revealing whether the record exists.
 
 - Tokens are stored as SHA-256 hashes plus a public prefix; the plaintext is returned once and never persisted.
 - Token verification is an authentication lookup in `TrackMyJobEx.Accounts` (in the same category as the session-token lookup) and derives a `%Scope{}`. It is never used as a domain ownership check.
-- `last_used_at` is throttled to one write per five minutes to avoid SQLite write contention.
+- `last_used_at` is throttled to one write per five minutes to limit token-use writes.
 - The `/mcp` route is outside the `:browser` pipeline: no session cookie, no CSRF token. Origin validation defaults to localhost and is configurable via `MCP_ALLOWED_ORIGINS`.
 - Tokens are hard-deleted on revoke; revocation is immediate.
 ## Session and cookie settings

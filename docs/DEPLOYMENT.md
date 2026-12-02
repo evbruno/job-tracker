@@ -1,28 +1,26 @@
 # Deployment Guide
 
 This document describes how to build, configure, run, monitor, back up, and
-restore the Job Tracker in production. It reflects the repository as of Phase 7
-(production readiness).
+restore the Job Tracker in production.
 
-The application is a single-node Phoenix release backed by SQLite. It does not
-require a separate database server. SQLite allows one writer at a time, so run
-**one application instance per database file**; do not scale the container
-horizontally against a shared volume.
+The application is a Phoenix release backed by PostgreSQL. Configure
+`DATABASE_URL` to a reachable PostgreSQL database; the app can scale independently
+of the database. Use a managed PostgreSQL service or operate a separately
+maintained PostgreSQL server.
 
 ## Scope and status
 
 Implemented and verified locally:
 
 - Production release build (`MIX_ENV=prod mix release`) and boot.
-- SQLite database path on a persistent volume, created on boot.
-- WAL journal mode, foreign-key enforcement, busy timeout, and queue settings.
+- PostgreSQL migrations and application queries.
 - HTTPS enforcement, HSTS, and secure/HttpOnly/SameSite cookies.
 - `/health` liveness/readiness endpoint.
-- Online SQLite backup and restore scripts, including a tested restore.
+- PostgreSQL backup and restore procedures are operator-managed.
 - Hardened multi-stage Dockerfile running as a non-root user.
 - GitHub Actions CI for formatting, compilation, Credo, and tests.
 - End-to-end workflow test.
-- Production query indexes and reviewed query plans.
+- Case-insensitive matching and uniqueness use functional `lower(...)` indexes.
 
 Operator-only work that cannot be completed from this repository:
 
@@ -38,9 +36,8 @@ These are called out again in [Operator checklist](#operator-checklist).
 ## Prerequisites
 
 - Elixir 1.20.5 / Erlang OTP 28 (pinned in `.tool-versions`).
-- `sqlite3` CLI on the host or operations runner for backups and restores.
+- PostgreSQL server/database and credentials, supplied through `DATABASE_URL`.
 - Docker if you deploy the provided image.
-- A persistent volume mounted into the container or host (for example `/data`).
 - A TLS-terminating load balancer or reverse proxy, or certificate files for
   the endpoint.
 
@@ -49,14 +46,12 @@ These are called out again in [Operator checklist](#operator-checklist).
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
 | `SECRET_KEY_BASE` | Yes (prod) | none — boot fails | Signs cookies and other secrets. Generate with `mix phx.gen.secret`. |
-| `DATABASE_PATH` | Recommended | `${DATA_DIR:-/data}/track_my_job_ex/track_my_job_ex.db` | Absolute path to the SQLite file. Must be on the persistent volume. |
-| `DATA_DIR` | No | `/data` | Base directory used when `DATABASE_PATH` is not set. |
-| `PHX_HOST` | Recommended | `example.com` | Public host used for URL generation and HSTS. |
+| `DATABASE_URL` | Yes (prod) | none — boot fails | PostgreSQL connection URL. Store credentials in a secret manager. |
+| `PHX_HOST` | Recommended | `jobtracker2.bruno.api.br` | Public host used for URL generation and HSTS. |
 | `MCP_OAUTH_ISSUER_URL` | No | `https://$PHX_HOST` in production; `http://localhost:$PORT/` in development | Exact OAuth issuer identifier advertised in authorization-server metadata. Set this when the externally visible issuer differs from the default. |
 | `MCP_RESOURCE_URL` | No | `https://$PHX_HOST/mcp` | Canonical OAuth audience identifier for the publicly reachable MCP endpoint. Set this when the public URL differs from this default. |
 | `PORT` | No | `4000` | HTTP listen port inside the container/host; in development it also determines the default OAuth issuer and MCP resource URL. |
-| `POOL_SIZE` | No | `5` | Ecto/SQLite connection pool size. Keep small (1–5). |
-| `SQLITE_BUSY_TIMEOUT` | No | `5000` | Milliseconds a writer waits for the SQLite lock. |
+| `POOL_SIZE` | No | `10` | Ecto/PostgreSQL connection pool size per application instance. |
 | `PHX_SERVER` | Set by `bin/server` | unset | Starts the HTTP server in a release. |
 | `DNS_CLUSTER_QUERY` | No | unset | Optional clustering; leave unset for a single node. |
 
@@ -84,21 +79,20 @@ bin/migrate
 
 `bin/migrate` invokes `TrackMyJobEx.Release.migrate/1`, which runs all pending
 Ecto migrations. It uses the same runtime environment variables as the server
-(`SECRET_KEY_BASE`, `DATABASE_PATH`, and so on). The release does **not**
+(`SECRET_KEY_BASE`, `DATABASE_URL`, and so on). The release does **not**
 auto-migrate on boot, so migrations are an explicit deploy step.
 
 Start the server:
 
 ```sh
 SECRET_KEY_BASE="$(mix phx.gen.secret)" \
-DATABASE_PATH=/data/track_my_job_ex/track_my_job_ex.db \
-PHX_HOST=jobs.example.com \
+DATABASE_URL="$DATABASE_URL" \
+PHX_HOST=jobtracker2.bruno.api.br \
 PORT=4000 \
 bin/server
 ```
 
-`bin/server` sets `PHX_SERVER=true` and starts the release. The parent directory
-of `DATABASE_PATH` is created on boot if it does not exist.
+`bin/server` sets `PHX_SERVER=true` and starts the release.
 
 ## Docker
 
@@ -109,45 +103,35 @@ docker build -t job-tracker:$(git rev-parse --short HEAD) .
 
 docker run -d --name job-tracker \
   -p 4000:4000 \
-  -v /var/lib/job-tracker:/data \
   -e SECRET_KEY_BASE="$SECRET_KEY_BASE" \
-  -e PHX_HOST=jobs.example.com \
-  -e DATABASE_PATH=/data/track_my_job_ex/track_my_job_ex.db \
+  -e PHX_HOST=jobtracker2.bruno.api.br \
+  -e DATABASE_URL="$DATABASE_URL" \
   job-tracker:$(git rev-parse --short HEAD)
 ```
 
-The image runs as `nobody` (UID 65534) and uses `tini` as PID 1. Make the
-mounted volume writable by that UID, for example:
+The image runs as `nobody` (UID 65534) and uses `tini` as PID 1.
 
-```sh
-sudo install -d -o 65534 -g 65534 -m 0750 /var/lib/job-tracker
-```
-
-Run migrations as a one-off container with the same volume and environment,
-before replacing the running container:
+Run migrations as a one-off container with the same database environment, before
+replacing the running container:
 
 ```sh
 docker run --rm \
-  -v /var/lib/job-tracker:/data \
   -e SECRET_KEY_BASE="$SECRET_KEY_BASE" \
-  -e DATABASE_PATH=/data/track_my_job_ex/track_my_job_ex.db \
+  -e DATABASE_URL="$DATABASE_URL" \
   job-tracker:$(git rev-parse --short HEAD) \
   /app/bin/migrate
 ```
 
-Because SQLite has a single writer, run migrations during a short maintenance
-window or before starting the new instance. Back up the database first.
+Run PostgreSQL migrations before starting the new instance. Back up the database
+first and use the database provider's restore procedure if rollback is needed.
 
-## Persistent volume
+## PostgreSQL
 
-- Mount the volume at `/data` (or set `DATABASE_PATH` explicitly).
-- The database, its WAL file (`*.db-wal`), and shared-memory file (`*.db-shm`)
-  must stay on the same local filesystem. Do not place them on NFS or a network
-  filesystem that does not provide correct POSIX locking.
-- Keep a single writer instance. For high availability, snapshot/restore or
-  promote a standby rather than running two writers.
-- Back up the volume, not only the `.db` file, using the online backup method
-  below so WAL contents are included consistently.
+- Store `DATABASE_URL` as a secret and restrict network access to application
+  hosts.
+- Schedule encrypted backups with retention and periodically test restores.
+- Set `POOL_SIZE` according to the database connection limit and application
+  instance count.
 
 ## HTTPS
 
@@ -177,7 +161,7 @@ token tables.
 
 `GET /health` returns:
 
-- `200 ok` when `SELECT 1` succeeds against SQLite.
+- `200 ok` when `SELECT 1` succeeds against PostgreSQL.
 - `503 unavailable` when the database cannot answer.
 
 Use it for load-balancer health checks and external uptime monitoring. It is
@@ -196,7 +180,10 @@ Recommended alerts (operator-side):
 - Backup job failure or missing recent backup.
 - TLS certificate expiry within 30 days.
 
-## Backups
+## Legacy SQLite backups and import
+
+The backup and restore scripts below apply only to the existing SQLite source
+database. New production backups must use PostgreSQL's backup facility.
 
 Use the online SQLite backup API, not a raw file copy, so WAL contents are
 captured consistently while the application is running.
@@ -325,35 +312,21 @@ Releases are immutable and versioned. To roll back:
 A database backup taken immediately before deploying is the safest rollback for
 destructive schema changes.
 
-## Production SQLite configuration
+## PostgreSQL configuration
 
-`config/runtime.exs` sets:
-
-- `journal_mode: :wal` — concurrent readers with one writer.
-- `foreign_keys: :on` — referential integrity enforced.
-- `busy_timeout` — writers wait up to 5 seconds by default.
-- `pool_size: 5` — small pool suited to SQLite.
-- `queue_target: 50`, `queue_interval: 1000` — smooth short write contention.
-
-The Phase 7 migration adds indexes for the listing queries:
-`(user_id, status_id)`, `(user_id, recruiter_name)`, `(user_id, inserted_at)`,
-`(user_id, updated_at)`, NOCASE `(user_id, company_name)` and
-`(user_id, recruiter_name)`, `(application_id, changed_at)` on history, and
-`(tag_id, application_id)` on tag links. `EXPLAIN QUERY PLAN` confirms these
-plans are index-backed, including the tag AND filter.
-
-If you see `database is locked` errors under load, lower the instance count,
-raise `SQLITE_BUSY_TIMEOUT` modestly, and keep write transactions short. Do not
-increase the pool aggressively; SQLite serializes writers.
+`DATABASE_URL` is required in production. `POOL_SIZE` defaults to 10 per app
+instance; tune it against PostgreSQL's connection limit and the number of
+instances. Migrations include listing indexes and functional indexes for
+case-insensitive matching and uniqueness.
 
 ## Operator checklist
 
 Complete these outside the repository before going live:
 
 - [ ] Point a real domain at the load balancer and provision a TLS certificate.
-- [ ] Provision the persistent volume and make it writable by UID 65534.
+- [ ] Provision PostgreSQL and store `DATABASE_URL` in a secret manager.
 - [ ] Store `SECRET_KEY_BASE` in a secret manager; never in Git.
-- [ ] Configure `PHX_HOST`, `DATABASE_PATH`, and `PORT` for the environment.
+- [ ] Configure `PHX_HOST=jobtracker2.bruno.api.br`, `DATABASE_URL`, and `PORT`.
 - [ ] Run `bin/migrate` and verify `/health` returns `200`.
 - [ ] Confirm HTTPS redirect, HSTS, and `Secure` cookies through the real proxy.
 - [ ] Schedule backups, test a restore, and configure off-site encrypted copies.

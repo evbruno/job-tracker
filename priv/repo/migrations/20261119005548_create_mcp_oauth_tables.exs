@@ -2,10 +2,13 @@ defmodule TrackMyJobEx.Repo.Migrations.CreateMcpOauthTables do
   use Ecto.Migration
 
   def change do
+    redirect_uris_type =
+      if repo().__adapter__() == Ecto.Adapters.Postgres, do: {:array, :string}, else: :map
+
     create table(:mcp_oauth_clients) do
       add :client_id, :string, null: false
       add :client_name, :string, null: false
-      add :redirect_uris, :map, null: false
+      add :redirect_uris, redirect_uris_type, null: false
       add :token_endpoint_auth_method, :string, null: false, default: "none"
       timestamps(type: :utc_datetime)
     end

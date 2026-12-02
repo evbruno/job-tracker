@@ -24,7 +24,7 @@ The [v1 screenshot](docs/screenshots/beta-applications.png) is retained.
 
 - Elixir 1.20.5 / Erlang OTP 28
 - Phoenix 1.8.16 with Phoenix LiveView 1.2
-- SQLite3 through `ecto_sqlite3`
+- PostgreSQL through `postgrex` (SQLite remains available as a migration source)
 - Tailwind CSS 4 with daisyUI 5
 - ExUnit with Ecto SQL Sandbox
 
@@ -50,8 +50,14 @@ mix deps.get
 mix setup
 ```
 
-`mix setup` fetches dependencies, creates and migrates the SQLite databases,
-seeds them, and installs/builds the esbuild and Tailwind assets.
+`mix setup` fetches dependencies, creates and migrates the PostgreSQL database,
+seeds demo data, and installs/builds the esbuild and Tailwind assets. Local
+defaults are `postgres://postgres:postgres@localhost/track_my_job_ex_dev` and
+the corresponding `_test` database; set `DATABASE_URL` to override them.
+
+`mix ecto.setup` creates the demo account `demo@example.com` and five sample
+applications. Set `DEMO_SEED_PASSWORD` to seed non-interactively; otherwise the
+task prompts for a password.
 
 ## Running locally
 
@@ -107,10 +113,18 @@ The task prefills the resume email from the user's account and adds a short
 editable body outline. The user must already exist; create the account first
 with `mix users.create`.
 
-Development and test SQLite databases are created in the project root
-(`track_my_job_ex_dev.db` and `track_my_job_ex_test.db`) and are gitignored.
-SQLite foreign keys are enforced and WAL journal mode is enabled in every
-environment.
+To copy an existing SQLite installation, first make a consistent SQLite backup,
+then migrate the empty PostgreSQL database and import the backup:
+
+```sh
+mix ecto.create
+mix ecto.migrate
+mix postgres.import_sqlite /path/to/track_my_job_ex.db
+```
+
+The import preserves IDs and all application, resume, account, session, MCP, and
+OAuth data. The PostgreSQL database must be fresh except for migration-seeded
+statuses; imports run transactionally and refuse to overwrite existing data.
 
 ## MCP server
 
@@ -193,9 +207,7 @@ The CI workflow uploads coverage to Coveralls. Enable
 coverage badge at the top of this README; the workflow uses GitHub's
 automatically-provided token.
 
-Tests use ExUnit and `Ecto.Adapters.SQL.Sandbox`. SQLite allows a single writer
-at a time; if a database test is affected by lock contention, run it
-synchronously (`async: false`).
+Tests use ExUnit and `Ecto.Adapters.SQL.Sandbox` against PostgreSQL.
 
 ## Quality checks
 

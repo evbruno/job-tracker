@@ -12,7 +12,7 @@ servers:
 
 proxy:
   ssl: true
-  host: jobtracker.bruno.api.br
+  host: jobtracker2.bruno.api.br
   app_port: 4000
   healthcheck:
     path: /health
@@ -25,17 +25,15 @@ registry:
 
 env:
   clear:
-    DATA_DIR: /data
-    PHX_HOST: jobtracker.bruno.api.br
+    PHX_HOST: jobtracker2.bruno.api.br
+    MCP_ALLOWED_ORIGINS: https://jobtracker2.bruno.api.br
     RELEASE_DISTRIBUTION: name
     RELEASE_NODE: track_my_job_ex@127.0.0.1
   secret:
+    - DATABASE_URL
     # ❯ mix phx.gen.secret 64
     - SECRET_KEY_BASE
     - RELEASE_COOKIE
-
-volumes:
-  - /data/job-tracker:/data
 
 builder:
   # it should match Oracle / OCI architecture (Ubuntu 24.04.4 LTS - GNU/Linux 6.17.0-1011-oracle aarch64)

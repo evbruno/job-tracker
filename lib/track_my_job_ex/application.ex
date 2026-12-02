@@ -38,7 +38,7 @@ defmodule TrackMyJobEx.Application do
   end
 
   defp skip_migrations? do
-    # By default, sqlite migrations are run when using a release
+    # Release migrations are run explicitly with bin/migrate.
     System.get_env("RELEASE_NAME") == nil
   end
 end

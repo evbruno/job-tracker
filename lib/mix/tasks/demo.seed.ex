@@ -120,9 +120,13 @@ defmodule Mix.Tasks.Demo.Seed do
     user = fetch_or_create_user!(opts[:password])
     scope = Scope.for_user(user)
 
-    Enum.each(@demo_applications, &seed_application!(scope, &1))
+    if demo_applications_exist?(scope) do
+      Mix.shell().info("Demo applications already exist for #{user.email}; skipping duplicates")
+    else
+      Enum.each(@demo_applications, &seed_application!(scope, &1))
 
-    Mix.shell().info("Seeded #{length(@demo_applications)} applications for #{user.email}")
+      Mix.shell().info("Seeded #{length(@demo_applications)} applications for #{user.email}")
+    end
   end
 
   defp fetch_or_create_user!(password) do
@@ -159,6 +163,10 @@ defmodule Mix.Tasks.Demo.Seed do
           "Could not create application #{attributes["position"]}: #{format_errors(changeset)}"
         )
     end
+  end
+
+  defp demo_applications_exist?(scope) do
+    JobApplications.list_applications_filtered(scope, %{"archived" => "all"}).total_count > 0
   end
 
   defp prompt_password! do

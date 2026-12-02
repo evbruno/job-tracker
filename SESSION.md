@@ -7,12 +7,12 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 26 — Test Coverage Reporting and Improvements.
-- **Current task group:** Phase 26 complete.
-- **Next task:** Await review of Phase 26.
-- **Overall status:** Phases 1–26 complete.
-- **Verification:** `mix precommit` passes (400 tests); coverage is 86.25%.
-- **Last commit:** Phase 26: Add test coverage reporting.
+- **Current phase:** Phase 27 — PostgreSQL Migration.
+- **Current task group:** Phase 27 complete; awaiting review.
+- **Next task:** Review Phase 27, then plan the production data import and cutover.
+- **Overall status:** Phases 1–27 complete.
+- **Verification:** `mix precommit` passes (402 tests).
+- **Last commit:** Pending Phase 27 commit.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -38,6 +38,22 @@ defaults to that issuer's `/mcp`. OAuth metadata endpoint construction is
 slash-safe.
 
 ## Assumptions Made
+
+- 2026-12-02 — PostgreSQL replaces SQLite for application runtime, development,
+  and tests. Existing versioned migrations are retained and translated instead
+  of squashing history; a one-time command copies data from a consistent,
+  current-schema SQLite backup into a fresh migrated PostgreSQL database.
+  Existing SQLite backup scripts remain for source-backup purposes only.
+- 2026-12-02 — Local development/test defaults use the supplied
+  `postgres`/`postgres` credentials. Production requires a secret `DATABASE_URL`.
+  `mix ecto.setup` seeds `demo@example.com` and five sample applications; the
+  password is supplied through `DEMO_SEED_PASSWORD` or a hidden prompt.
+- 2026-12-02 — SQLite import replaces PostgreSQL's migration-seeded status rows
+  with source statuses to preserve ids, and refuses any target containing
+  application data. The import is one transaction and leaves the source file
+  untouched.
+- 2026-12-02 — The deployment host, Phoenix host, and MCP browser origin use the
+  temporary `jobtracker2.bruno.api.br` hostname.
 
 - 2026-12-02 — Position type is one optional category with the values `Direct`,
   `Agency`, `Contract`, and `Freelance`; blank means unspecified. Agency is the
@@ -275,6 +291,23 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-02
+
+- **Done:** Phase 27 — switched runtime/dev/test to PostgreSQL, preserved and
+  adapted the Ecto migration history, added the transactional
+  `mix postgres.import_sqlite` importer, made demo seeding idempotent and wired
+  into `mix ecto.setup`, configured `jobtracker2.bruno.api.br`, and updated CI,
+  product, setup, deployment, and agent documentation.
+- **Verification:** Local PostgreSQL migrations and `mix setup` pass. The
+  SQLite importer integration test verifies relational records, id preservation,
+  serial sequence advancement, and refusal to overwrite a non-empty target.
+  `mix precommit` passes with 402 tests.
+- **Assumptions:** See the Phase 27 decisions in Assumptions Made above.
+- **Blockers:** Production PostgreSQL provisioning, secret injection, source
+  backup/import, DNS/TLS, and traffic cutover remain operator actions.
+- **Next:** Review Phase 27; provision the production database and DNS/TLS, then
+  perform a rehearsed SQLite backup/import and verified cutover.
 
 ### 2026-12-02
 
