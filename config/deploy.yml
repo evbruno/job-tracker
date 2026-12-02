@@ -1,4 +1,4 @@
-service: job-tracker
+service: job-tracker2
 image: educhaos/job-tracker
 
 # servers:
@@ -8,7 +8,7 @@ servers:
     hosts:
       - <%= ENV['DEPLOY_HOST_ADDRESS'] %>
     options:
-      network-alias: job-tracker
+      network-alias: job-tracker2
 
 proxy:
   ssl: true

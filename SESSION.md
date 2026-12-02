@@ -12,7 +12,7 @@ Update it before ending every session.
 - **Next task:** Review Phase 27, then plan the production data import and cutover.
 - **Overall status:** Phases 1–27 complete.
 - **Verification:** `mix precommit` passes (402 tests).
-- **Last commit:** `91acba4` — Phase 27.6: Clean up Kamal database environment.
+- **Last commit:** Pending Kamal service identity commit.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -293,6 +293,15 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-02
+
+- **Done:** Set Kamal's service and network alias, plus the Docker image service
+  label, to `job-tracker2` for the separate deployment.
+- **Verification:** `git diff --check` and `mix precommit` pass (402 tests).
+- **Commit:** Pending.
+- **Next:** Verify the deployed app container's private network route to
+  `infrastructure-postgres` and configure the `DATABASE_URL` secret.
 
 ### 2026-12-02
 
