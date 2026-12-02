@@ -2,13 +2,30 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 25 — Position Type and MCP Application URLs
+**Current phase:** Phase 26 — Test Coverage Reporting and Improvements
 
-**Overall status:** Phases 1–25 complete.
+**Overall status:** Phases 1–26 complete.
 
-**Current milestone:** Phase 25 — Position Type and MCP Application URLs.
+**Current milestone:** Phase 26 — Test Coverage Reporting and Improvements.
 
-**Current task group:** Phase 25 complete; awaiting review.
+**Current task group:** Phase 26 complete; awaiting review.
+
+---
+
+## Phase 26 — Test Coverage Reporting and Improvements
+
+- [x] Add `mix coverage` using Elixir's built-in executable-line coverage.
+- [x] Run coverage in CI and document the local HTML report workflow.
+- [x] Add tests for application details actions, admin account/token flows,
+  account authorization cases, and MCP origin allow-list behavior.
+- [x] Keep coverage informational without an unreviewed percentage gate.
+- [x] Run `mix precommit`.
+
+**Completion notes:** Coverage increased from 81.10% to 86.25% with 400 passing
+tests. Targeted modules now report `ApplicationLive.Show` 91.49%, `Accounts`
+94.19%, and `MCP.Origin` 100%. Admin user and token LiveViews are at 82.00% and
+88.10%; their remaining uncovered paths include defensive branches not reachable
+through normal authorized UI flows. `mix precommit` passes.
 
 ---
 

@@ -7,17 +7,17 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 25 — Position Type and MCP Application URLs.
-- **Current task group:** Phase 25 complete.
-- **Next task:** Await review of Phase 25.
-- **Overall status:** Phases 1–25 complete.
-- **Verification:** `mix precommit` passes (383 tests); coverage is 81.10%.
-- **Last commit:** Merge chore/add-make-run-target.
+- **Current phase:** Phase 26 — Test Coverage Reporting and Improvements.
+- **Current task group:** Phase 26 complete.
+- **Next task:** Await review of Phase 26.
+- **Overall status:** Phases 1–26 complete.
+- **Verification:** `mix precommit` passes (400 tests); coverage is 86.25%.
+- **Last commit:** Phase 26: Add test coverage reporting.
 
 Coverage tooling is available through `mix coverage`. It uses Elixir's built-in
-line coverage, prints per-module and total percentages, and writes
-`cover/index.html`. CI runs this command; coverage is informational and has no
-minimum threshold.
+line coverage, prints per-module and total percentages, and writes individual
+module HTML reports under `cover/`. CI runs this command; coverage is
+informational and has no minimum threshold.
 
 Phase 16 shifts the interface palette to evergreen and amber, updates all
 default Heroicons to solid 24px, and keeps explicit outline/mini variants
@@ -277,16 +277,27 @@ Add one entry per session, newest first, in this format:
 
 ### 2026-12-02
 
+- **Done:** Expanded test coverage for `ApplicationLive.Show`, both admin
+  LiveViews, admin/account operations in `Accounts`, and runtime MCP origin
+  allow-listing. Updated the Phase 26 notes and handoff.
+- **Verification:** `mix precommit` passes with 400 tests. Coverage is 86.25%;
+  `ApplicationLive.Show` is 91.49%, `Accounts` 94.19%, and `MCP.Origin` 100%.
+- **Assumptions:** No application behavior changed; coverage remains informational.
+- **Blockers:** None.
+- **Next:** Review Phase 26.
+
+### 2026-12-02
+
 - **Done:** Added built-in executable-line coverage via `mix coverage`, enabled
-  it in CI, documented the command and HTML report, and retained the metric
-  without setting a minimum threshold. The tutorial's partitioned LCOV merging
-  was not needed because CI has a single test job.
+  it in CI, documented the command and module HTML reports, and retained the
+  metric without setting a minimum threshold. The tutorial's partitioned LCOV
+  merging was not needed because CI has a single test job.
 - **Verification:** `mix format --check-formatted`, `mix coverage`, and
-  `mix precommit` pass. Coverage is 81.10%; 383 tests pass.
+  `mix precommit` pass. Baseline coverage is 81.10%; 383 tests pass.
 - **Assumptions:** Coverage is informational for now; no minimum percentage was
   requested.
 - **Blockers:** None.
-- **Next:** Review the coverage tooling change.
+- **Next:** Review Phase 26.
 
 ### 2026-12-02
 

@@ -181,8 +181,8 @@ Run the full test suite with line coverage enabled:
 mix coverage
 ```
 
-The command prints per-module and total coverage and generates an HTML report
-at `cover/index.html`. Coverage is informational; CI does not enforce a
+The command prints per-module and total coverage and generates per-module HTML
+reports under `cover/`. Coverage is informational; CI does not enforce a
 minimum percentage. Elixir's built-in coverage tracks executable lines, so
 coverage is a guide to test gaps rather than a measure of test quality.
 
