@@ -12,7 +12,7 @@ Update it before ending every session.
 - **Next task:** Review Phase 27, then plan the production data import and cutover.
 - **Overall status:** Phases 1–27 complete.
 - **Verification:** `mix precommit` passes (402 tests).
-- **Last commit:** Pending Postgrex version-constraint follow-up.
+- **Last commit:** `80e36d7` — Phase 27.2: Pin Postgrex compatible range.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -297,7 +297,7 @@ Add one entry per session, newest first, in this format:
 - **Done:** Constrained Postgrex to `~> 0.23.0` instead of an unbounded
   requirement.
 - **Verification:** `mix deps.get` and `mix precommit` pass; 402 tests.
-- **Commit:** Pending.
+- **Commit:** `80e36d7` — `Phase 27.2: Pin Postgrex compatible range`.
 - **Next:** Await review.
 
 ### 2026-12-02
