@@ -18,6 +18,7 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
   @max_recruiter_name 255
   @max_description 20_000
   @fits ~w(good moderate poor)
+  @position_types ~w(direct agency contract freelance)
 
   schema "job_applications" do
     field :position, :string
@@ -30,6 +31,7 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
     field :budget_max, :integer
     field :start_date, :date
     field :fit, :string
+    field :position_type, :string
     field :archived_at, :utc_datetime
 
     belongs_to :status, Status
@@ -48,6 +50,8 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
 
     timestamps(type: :utc_datetime)
   end
+
+  def position_types, do: @position_types
 
   @doc """
   Builds a changeset for creating or updating an application.
@@ -69,7 +73,8 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
       :budget_min,
       :budget_max,
       :start_date,
-      :fit
+      :fit,
+      :position_type
     ])
     |> trim_and_normalize()
     |> validate_required([:position, :company_name])
@@ -78,6 +83,7 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
     |> validate_length(:recruiter_name, max: @max_recruiter_name)
     |> validate_length(:description, max: @max_description)
     |> validate_inclusion(:fit, @fits)
+    |> validate_inclusion(:position_type, @position_types)
     |> validate_job_posting_url()
     |> validate_budget()
   end
@@ -88,6 +94,8 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
     |> trim(:company_name)
     |> trim(:recruiter_name)
     |> blank_to_nil(:recruiter_name)
+    |> trim(:position_type)
+    |> blank_to_nil(:position_type)
     |> trim(:benefits)
     |> blank_to_nil(:benefits)
     |> trim(:job_posting_url)

@@ -80,6 +80,9 @@ defmodule TrackMyJobExWeb.MCP.Router do
 
     field :recruiter, :string, description: "Exact recruiter name, matched case-insensitively."
 
+    field :position_type, :string,
+      description: "Filter by position type: direct, agency, contract, or freelance."
+
     field :tags, {:array, :integer}, description: "Tag ids; an application must have all of them."
 
     field :sort, :string,
@@ -126,6 +129,9 @@ defmodule TrackMyJobExWeb.MCP.Router do
 
     field :fit, :string, description: "Optional position fit: good, moderate, or poor."
 
+    field :position_type, :string,
+      description: "Optional position type: direct, agency, contract, or freelance."
+
     field :tag_ids, {:array, :integer},
       description: "Ids of existing tags owned by the caller to link."
 
@@ -151,6 +157,9 @@ defmodule TrackMyJobExWeb.MCP.Router do
 
     field :start_date, :string, description: "Start date (ISO 8601, YYYY-MM-DD); blank clears it."
     field :fit, :string, description: "Position fit: good, moderate, poor; blank clears it."
+
+    field :position_type, :string,
+      description: "Position type: direct, agency, contract, freelance; blank clears it."
 
     field :tag_ids, {:array, :integer},
       description:

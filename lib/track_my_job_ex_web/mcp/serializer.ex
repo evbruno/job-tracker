@@ -29,6 +29,8 @@ defmodule TrackMyJobExWeb.MCP.Serializer do
       "budget_max" => application.budget_max,
       "start_date" => date(application.start_date),
       "fit" => application.fit,
+      "position_type" => application.position_type,
+      "application_url" => application_url(application.id),
       "archived_at" => datetime(application.archived_at),
       "status" => status(application.status),
       "tags" => tags(application.tags),
@@ -121,5 +123,11 @@ defmodule TrackMyJobExWeb.MCP.Serializer do
 
   defp date(%Date{} = date) do
     Date.to_iso8601(date)
+  end
+
+  defp application_url(id) do
+    TrackMyJobExWeb.Endpoint.url()
+    |> String.trim_trailing("/")
+    |> Kernel.<>("/applications/#{id}")
   end
 end

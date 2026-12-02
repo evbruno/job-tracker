@@ -171,6 +171,7 @@ defmodule TrackMyJobEx.JobApplications do
       company: normalize_text(Map.get(params, "company")),
       recruiter: normalize_text(Map.get(params, "recruiter")),
       fit: normalize_fit(Map.get(params, "fit")),
+      position_type: normalize_position_type(Map.get(params, "position_type")),
       tags: normalize_tag_ids(scope, Map.get(params, "tags")),
       archived: normalize_archived(Map.get(params, "archived")),
       sort: normalize_sort(Map.get(params, "sort")),
@@ -787,6 +788,7 @@ defmodule TrackMyJobEx.JobApplications do
     |> filter_by_text(:recruiter_name, filters.recruiter)
     |> filter_by_status(filters.status)
     |> filter_by_fit(filters.fit)
+    |> filter_by_position_type(filters.position_type)
     |> filter_by_tags(filters.tags)
     |> filter_by_archived(filters.archived)
   end
@@ -827,6 +829,11 @@ defmodule TrackMyJobEx.JobApplications do
 
   defp filter_by_fit(query, nil), do: query
   defp filter_by_fit(query, fit), do: where(query, [application], application.fit == ^fit)
+
+  defp filter_by_position_type(query, nil), do: query
+
+  defp filter_by_position_type(query, position_type),
+    do: where(query, [application], application.position_type == ^position_type)
 
   defp filter_by_archived(query, :active) do
     where(query, [application], is_nil(application.archived_at))
@@ -878,7 +885,14 @@ defmodule TrackMyJobEx.JobApplications do
   defp filters_active?(filters) do
     filters.tags != [] or
       Enum.any?(
-        [filters.q, filters.status, filters.company, filters.recruiter, filters.fit],
+        [
+          filters.q,
+          filters.status,
+          filters.company,
+          filters.recruiter,
+          filters.fit,
+          filters.position_type
+        ],
         &is_binary/1
       ) or
       filters.archived != :active
@@ -903,6 +917,12 @@ defmodule TrackMyJobEx.JobApplications do
 
   defp normalize_fit(value) when value in ["good", "moderate", "poor"], do: value
   defp normalize_fit(_value), do: nil
+
+  defp normalize_position_type(value)
+       when value in ["direct", "agency", "contract", "freelance"],
+       do: value
+
+  defp normalize_position_type(_value), do: nil
 
   defp normalize_archived(value) when value in [true, "true", "1", "archived"] do
     :archived

@@ -34,6 +34,7 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
           "company_name" => "Acme Corp",
           "recruiter_name" => "Jane",
           "fit" => "moderate",
+          "position_type" => "agency",
           "description" => "Build things",
           "job_posting_url" => "https://example.com/jobs/1",
           "tag_ids" => [],
@@ -47,6 +48,12 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
       assert application["company_name"] == "Acme Corp"
       assert application["recruiter_name"] == "Jane"
       assert application["fit"] == "moderate"
+      assert application["position_type"] == "agency"
+
+      assert application["application_url"] ==
+               String.trim_trailing(TrackMyJobExWeb.Endpoint.url(), "/") <>
+                 "/applications/#{application["id"]}"
+
       assert application["status"]["slug"] == "interested"
       assert application["tags"] |> Enum.map(& &1["name"]) |> Enum.sort() == ["elixir", "remote"]
 
@@ -67,6 +74,7 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
           "id" => app.id,
           "position" => "Staff Engineer",
           "fit" => "good",
+          "position_type" => "contract",
           "tag_ids" => [tag.id]
         })
 
@@ -74,12 +82,23 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
       updated = result.structuredContent["application"]
       assert updated["position"] == "Staff Engineer"
       assert updated["fit"] == "good"
+      assert updated["position_type"] == "contract"
       assert Enum.map(updated["tags"], & &1["id"]) == [tag.id]
 
       # get
       got = call_tool(session, :applications_get, %{"id" => app.id})
       assert got.structuredContent["application"]["position"] == "Staff Engineer"
       assert got.structuredContent["application"]["fit"] == "good"
+      assert got.structuredContent["application"]["position_type"] == "contract"
+
+      listed =
+        call_tool(session, :applications_list, %{"position_type" => "contract"})
+
+      assert Enum.map(listed.structuredContent["applications"], & &1["id"]) == [app.id]
+
+      assert hd(listed.structuredContent["applications"])["application_url"] ==
+               String.trim_trailing(TrackMyJobExWeb.Endpoint.url(), "/") <>
+                 "/applications/#{app.id}"
 
       # change status
       statuses = call_tool(session, :statuses_list, %{})

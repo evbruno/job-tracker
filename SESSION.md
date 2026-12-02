@@ -7,12 +7,12 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 24 — Position Fit.
-- **Current task group:** Phase 24 complete.
-- **Next task:** Await review of Phase 24.
-- **Overall status:** Phases 1–24 complete.
-- **Verification:** `mix precommit` passes (379 tests).
-- **Last commit:** Phase 22: Improve mobile application listing.
+- **Current phase:** Phase 25 — Position Type and MCP Application URLs.
+- **Current task group:** Phase 25 complete.
+- **Next task:** Await review of Phase 25.
+- **Overall status:** Phases 1–25 complete.
+- **Verification:** `mix precommit` passes (383 tests).
+- **Last commit:** Phase 25: Add position type and MCP application URLs.
 
 Phase 16 shifts the interface palette to evergreen and amber, updates all
 default Heroicons to solid 24px, and keeps explicit outline/mini variants
@@ -33,6 +33,12 @@ slash-safe.
 
 ## Assumptions Made
 
+- 2026-12-02 — Position type is one optional category with the values `Direct`,
+  `Agency`, `Contract`, and `Freelance`; blank means unspecified. Agency is the
+  selected label for recruitment-agency opportunities. MCP application URLs
+  are generated from `TrackMyJobExWeb.Endpoint.url()` and the application id,
+  using the configured public host (`PHX_HOST`) rather than request or client
+  input.
 - 2026-12-02 — Position fit is an optional application field with `good`,
   `moderate`, and `poor` values; blank means not rated. It is separate from
   hiring status, highlighted next to the title, filterable in the application
@@ -247,7 +253,7 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 ## Next Actions
 
-1. Await review of Phase 23 — Prevent Mobile Safari Form Zoom.
+1. Await review of Phase 25 — Position Type and MCP Application URLs.
 2. Operator: provision DNS/TLS, the persistent volume, and production secrets.
 3. Operator: connect monitoring/log aggregation and schedule encrypted off-site
    backups; run a restore drill.
@@ -263,6 +269,21 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-02
+
+- **Done:** Phase 25 — added optional position type (`direct`, `agency`,
+  `contract`, `freelance`) to application create/edit, list/details display,
+  URL-backed filtering, and MCP create/update/list/get. MCP application
+  responses now include an absolute `application_url` generated from the
+  configured endpoint URL. Added a nullable column and scoped filter index.
+- **Verification:** Migration applied in test; focused tests pass (153 tests);
+  `mix precommit` passes with 383 tests.
+- **Assumptions:** Position type is one optional controlled category; blank means
+  unspecified. The MCP application URL uses the configured public host and is
+  never derived from client-supplied input.
+- **Blockers:** None.
+- **Next:** Await review of Phase 25.
 
 ### 2026-12-02
 

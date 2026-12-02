@@ -105,6 +105,40 @@ defmodule TrackMyJobEx.JobApplicationsTest do
       assert errors_on(changeset).fit != []
     end
 
+    test "stores position type, normalizes blank values, and rejects unknown types", %{
+      scope: scope
+    } do
+      assert {:ok, application} =
+               JobApplications.create_application(
+                 scope,
+                 JobApplicationsFixtures.valid_application_attributes(%{
+                   position_type: "agency"
+                 })
+               )
+
+      assert application.position_type == "agency"
+
+      assert {:ok, blank_application} =
+               JobApplications.create_application(
+                 scope,
+                 JobApplicationsFixtures.valid_application_attributes(%{
+                   position_type: "   "
+                 })
+               )
+
+      assert blank_application.position_type == nil
+
+      assert {:error, changeset} =
+               JobApplications.create_application(
+                 scope,
+                 JobApplicationsFixtures.valid_application_attributes(%{
+                   position_type: "recruitment"
+                 })
+               )
+
+      assert errors_on(changeset).position_type != []
+    end
+
     test "creates the initial Interested history record atomically", %{scope: scope} do
       attrs = JobApplicationsFixtures.valid_application_attributes()
 
@@ -993,6 +1027,23 @@ defmodule TrackMyJobEx.JobApplicationsTest do
       assert JobApplications.normalize_filters(scope, %{"fit" => "invalid"}).fit == nil
     end
 
+    test "filters by position type and combines it with other filters", %{scope: scope} do
+      agency = application_for(scope, "Engineer", "Acme Corp")
+      freelance = application_for(scope, "Designer", "Acme Corp")
+      _direct = application_for(scope, "Manager", "Beta Inc")
+      {:ok, _} = JobApplications.update_application(scope, agency, %{position_type: "agency"})
+
+      {:ok, _} =
+        JobApplications.update_application(scope, freelance, %{position_type: "freelance"})
+
+      assert application_ids(scope, %{"position_type" => "agency"}) == [agency.id]
+      assert application_ids(scope, %{"position_type" => "freelance"}) == [freelance.id]
+      assert application_ids(scope, %{"position_type" => "agency", "company" => "Beta Inc"}) == []
+
+      assert JobApplications.normalize_filters(scope, %{"position_type" => "recruitment"}).position_type ==
+               nil
+    end
+
     test "filters by company and recruiter case-insensitively", %{scope: scope} do
       acme = application_for(scope, "Engineer", "Acme Corp", "Jane Recruiter")
       beta = application_for(scope, "Manager", "Beta Inc", "Bob Recruiter")
@@ -1111,6 +1162,7 @@ defmodule TrackMyJobEx.JobApplicationsTest do
                company: nil,
                recruiter: nil,
                fit: nil,
+               position_type: nil,
                tags: [],
                archived: :active,
                sort: "start_date",
