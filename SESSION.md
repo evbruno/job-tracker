@@ -12,7 +12,7 @@ Update it before ending every session.
 - **Next task:** Review Phase 27, then plan the production data import and cutover.
 - **Overall status:** Phases 1–27 complete.
 - **Verification:** `mix precommit` passes (402 tests).
-- **Last commit:** `8c3e27b` — Phase 27: Migrate application to PostgreSQL.
+- **Last commit:** Pending Postgrex version-constraint follow-up.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -291,6 +291,14 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-02
+
+- **Done:** Constrained Postgrex to `~> 0.23.0` instead of an unbounded
+  requirement.
+- **Verification:** `mix deps.get` and `mix precommit` pass; 402 tests.
+- **Commit:** Pending.
+- **Next:** Await review.
 
 ### 2026-12-02
 

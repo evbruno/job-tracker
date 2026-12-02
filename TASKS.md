@@ -45,6 +45,7 @@ writes the source. `mix ecto.setup` now seeds an idempotent demo user and five
 applications. Configured the temporary host in deploy/runtime settings and
 enabled PostgreSQL service-backed CI. The full suite and importer integration
 test pass; `mix precommit` passes with 402 tests.
+The Postgrex dependency is constrained to the compatible `~> 0.23.0` series.
 
 ---
 
