@@ -1,5 +1,7 @@
 # Job Tracker
 
+[![Coverage Status](https://coveralls.io/repos/github/evbruno/job-tracker/badge.svg?branch=main)](https://coveralls.io/github/evbruno/job-tracker?branch=main)
+
 Job Tracker is a multi-user web application for organising a job search. It keeps
 applications, companies, recruiters, resume versions, tags, statuses, and the
 full status history in one place so that every opportunity and every step of the
@@ -181,10 +183,15 @@ Run the full test suite with line coverage enabled:
 mix coverage
 ```
 
-The command prints per-module and total coverage and generates per-module HTML
-reports under `cover/`. Coverage is informational; CI does not enforce a
-minimum percentage. Elixir's built-in coverage tracks executable lines, so
-coverage is a guide to test gaps rather than a measure of test quality.
+The command prints per-file and total coverage and generates an HTML report at
+`cover/excoveralls.html`. Coverage is informational; CI does not enforce a
+minimum percentage. Coverage is a guide to test gaps rather than a measure of
+test quality.
+
+The CI workflow uploads coverage to Coveralls. Enable
+[`evbruno/job-tracker` on Coveralls](https://coveralls.io/) to populate the
+coverage badge at the top of this README; the workflow uses GitHub's
+automatically-provided token.
 
 Tests use ExUnit and `Ecto.Adapters.SQL.Sandbox`. SQLite allows a single writer
 at a time; if a database test is affected by lock contention, run it

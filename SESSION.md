@@ -14,10 +14,11 @@ Update it before ending every session.
 - **Verification:** `mix precommit` passes (400 tests); coverage is 86.25%.
 - **Last commit:** Phase 26: Add test coverage reporting.
 
-Coverage tooling is available through `mix coverage`. It uses Elixir's built-in
-line coverage, prints per-module and total percentages, and writes individual
-module HTML reports under `cover/`. CI runs this command; coverage is
-informational and has no minimum threshold.
+Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
+per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
+coverage to Coveralls for the README percentage badge; the repository must be
+enabled on Coveralls for the badge to populate. Coverage is informational and
+has no minimum threshold.
 
 Phase 16 shifts the interface palette to evergreen and amber, updates all
 default Heroicons to solid 24px, and keeps explicit outline/mini variants
@@ -277,14 +278,15 @@ Add one entry per session, newest first, in this format:
 
 ### 2026-12-02
 
-- **Done:** Expanded test coverage for `ApplicationLive.Show`, both admin
-  LiveViews, admin/account operations in `Accounts`, and runtime MCP origin
-  allow-listing. Updated the Phase 26 notes and handoff.
-- **Verification:** `mix precommit` passes with 400 tests. Coverage is 86.25%;
-  `ApplicationLive.Show` is 91.49%, `Accounts` 94.19%, and `MCP.Origin` 100%.
-- **Assumptions:** No application behavior changed; coverage remains informational.
+- **Done:** Configured ExCoveralls, switched local coverage to its HTML report,
+  uploaded CI reports to Coveralls, and added the Coveralls percentage badge to
+  the README. Updated the Phase 26 notes and handoff.
+- **Verification:** `mix format --check-formatted` and `mix precommit` pass with
+  400 tests; `mix coverage` reports 86.2% total.
+- **Assumptions:** The repository needs to be enabled on Coveralls for uploaded
+  results and the badge to display.
 - **Blockers:** None.
-- **Next:** Review Phase 26.
+- **Next:** Enable `evbruno/job-tracker` on Coveralls, then review Phase 26.
 
 ### 2026-12-02
 
