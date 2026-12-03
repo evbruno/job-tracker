@@ -8,7 +8,7 @@
 
 **Current milestone:** Phase 28 — CV Markdown, Application Materials, and User Config.
 
-**Current task group:** Phase 28 PostgreSQL port verified; branch integration pending.
+**Current task group:** Phase 28 merged into PostgreSQL `main`.
 
 ---
 
@@ -162,7 +162,8 @@ resource loading. The authenticated print view contains only the resume and
 optional cover letter and invokes the browser's Print / Save as PDF flow.
 MCP field descriptions identify Markdown source and clarify that content is not
 rendered HTML. The Phase 28 migrations run on PostgreSQL, and `mix precommit`
-passes with 429 tests.
+passes with 429 tests. The PostgreSQL port was merged into `main` by fast-forward
+at `f14003b`.
 
 ---
 

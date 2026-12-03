@@ -8,11 +8,11 @@ Update it before ending every session.
 ## Current State
 
 - **Current phase:** Phase 28 — CV Markdown, Application Materials, and User Config.
-- **Current task group:** Phase 28 PostgreSQL port verified; attempting integration.
-- **Next task:** Try merging the verified feature branch into `main`.
-- **Overall status:** Phases 1–28 complete on this branch.
+- **Current task group:** Phase 28 merged into PostgreSQL `main`.
+- **Next task:** Review the merged work; deployment and release remain separate.
+- **Overall status:** Phases 1–28 complete on `main`.
 - **Verification:** PostgreSQL migrations and full `mix precommit` pass (429 tests).
-- **Branch commits:** Phase 28 implementation `0e867a7`; PostgreSQL merge pending commit.
+- **Merge commit:** `f14003b` — Phase 28 feature branch fast-forwarded into `main`.
 
 ## Assumptions Made
 
@@ -280,12 +280,12 @@ Add one entry per session, newest first, in this format:
 ### 2026-12-03
 
 - **Done:** Ported Phase 28 CV Markdown, application materials, and User Config
-  on top of the PostgreSQL Phase 27 branch. Preserved the PostgreSQL migration
-  and operations work while merging the implementation.
+  onto PostgreSQL Phase 27. Fast-forwarded the verified feature branch into
+  `main` as `f14003b`. Preserved the pre-existing local Makefile change on `main`
+  and reapplied it after the fast-forward.
 - **Verification:** PostgreSQL migrations, `mix assets.build`, and `mix
   precommit` pass; 429 tests pass.
-- **Next:** Commit the PostgreSQL merge and attempt merging this branch into
-  `main`.
+- **Next:** Review the merged feature. No push or deployment was performed.
 
 
 ### 2026-12-03
