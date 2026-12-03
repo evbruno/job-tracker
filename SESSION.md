@@ -8,12 +8,12 @@ Update it before ending every session.
 ## Current State
 
 - **Current phase:** Phase 27 — CV Markdown, Application Materials, and User Config.
-- **Current task group:** Phase 27 — implementation complete; final merge/review.
-- **Next task:** Review the final diff and integrate with `main` as requested.
-- **Overall status:** Phases 1–26 complete; Phase 27 implementation underway.
+- **Current task group:** Phase 27 — implementation complete; integration pending.
+- **Next task:** Confirm how to integrate the SQLite feature with PostgreSQL `main`.
+- **Overall status:** Phases 1–27 complete on this feature branch.
 - **Verification:** Phase 27 focused tests pass (206 tests); full `mix precommit`
   passes (427 tests).
-- **Last commit:** `eb8f12a` — Phase 27.1: Render sanitized Markdown.
+- **Last commit:** `0e867a7` — Phase 27: Add application CV materials and User Config.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -274,7 +274,8 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 ## Next Actions
 
-1. Complete final review and integrate the Phase 27 branch with `main`.
+1. Confirm whether to port Phase 27 onto PostgreSQL `main` or keep this feature
+   on the SQLite branch; do not merge across the database transition blindly.
 2. Operator: provision DNS/TLS, the persistent volume, and production secrets.
 3. Operator: connect monitoring/log aggregation and schedule encrypted off-site
    backups; run a restore drill.
@@ -302,7 +303,10 @@ Add one entry per session, newest first, in this format:
 - **Assumptions:** Custom CSS is limited to 10,000 bytes and rejects external
   resource patterns. The print view omits the application/company heading.
 - **Blockers:** None identified.
-- **Next:** Review and merge the feature branch with `main` as requested.
+- **Commit:** `0e867a7` — `Phase 27: Add application CV materials and User Config`.
+- **Next:** Confirm integration strategy. Local `main` is 14 commits ahead and
+  contains a PostgreSQL migration; this feature branch remains SQLite. Avoid a
+  blind merge or database conversion until the target is confirmed.
 
 ### 2026-12-03
 
