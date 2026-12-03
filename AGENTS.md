@@ -48,13 +48,14 @@ ownership section 4).
   tests create two independently authenticated users. Tests that create two
   users must use separate connections or sessions.
 
-## Database (SQLite3)
+## Database (PostgreSQL)
 
-- The database is SQLite3 via `ecto_sqlite3`. Do not use PostgreSQL-specific features: no `ILIKE`, `citext`, arrays, or `jsonb`.
-- Case-insensitive uniqueness uses `COLLATE NOCASE`. Case-insensitive search uses `LIKE` or `lower()`.
-- SQLite allows one writer at a time. Keep transactions short.
-- SQLite has limited `ALTER TABLE` support. Get table definitions right before building on them.
-- If tests fail with "database is locked/busy" errors, run database tests with `async: false`.
+- PostgreSQL via `postgrex` is the application database in all environments.
+- Configure connections through `DATABASE_URL`; never commit database credentials.
+- Use PostgreSQL-compatible Ecto queries and migrations. Case-insensitive
+  matching and uniqueness use `lower(...)` expressions and functional indexes.
+- `ecto_sqlite3` is retained only for the read-only source repository used by
+  `mix postgres.import_sqlite`.
 
 ## Coding conventions
 
@@ -63,15 +64,14 @@ ownership section 4).
 - Context functions that touch user-owned data take `current_scope` as their first
   argument and scope every query by the user. Never expose an unscoped
   `get_*_by_id` for user-owned records.
-- Keep SQLite constraints in mind: no `ILIKE`, `citext`, arrays, or `jsonb`; use
-  `COLLATE NOCASE` for case-insensitive uniqueness and `LIKE`/`lower()` for search.
-  Prefer database constraints (not-null, foreign keys, unique indexes) over
+- Use PostgreSQL-compatible SQL and types; use `lower(...)` functional indexes
+  for case-insensitive matching and uniqueness. Prefer database constraints
+  (not-null, foreign keys, unique indexes) over
   application-only checks.
 - Use `Ecto.Multi` or `Repo.transaction/1` when one operation must update multiple
   tables atomically (status changes and history records). Keep transactions short.
 - Add tests for every context operation and a cross-user isolation test for every
-  user-owned resource. Run tests with `async: false` when SQLite write contention
-  causes lock errors.
+  user-owned resource. Use PostgreSQL `Ecto.Adapters.SQL.Sandbox` in tests.
 - Before committing, run `mix precommit` (compile with warnings as errors, unused
   dependency check, formatting, `mix credo --strict`, and the test suite). Commit
   one verified task group at a time using `Phase N.M: <description>`. Never push,

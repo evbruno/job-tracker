@@ -78,6 +78,15 @@ defmodule Mix.Tasks.Demo.SeedTest do
       assert length(JobApplications.list_applications(Scope.for_user(existing))) == 5
     end
 
+    test "does not duplicate applications when run again" do
+      capture_io(fn -> DemoSeed.run(["--password", valid_user_password()]) end)
+
+      output = capture_io(fn -> DemoSeed.run([]) end)
+
+      assert output =~ "Demo applications already exist"
+      assert length(JobApplications.list_applications(demo_scope())) == 5
+    end
+
     test "fails clearly on a short password" do
       capture_io(fn ->
         assert_raise Mix.Error, ~r/password should be at least 12 character/, fn ->

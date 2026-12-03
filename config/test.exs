@@ -9,12 +9,11 @@ config :bcrypt_elixir, :log_rounds, 1
 # to provide built-in test partitioning in CI environment.
 # Run `mix help test` for more information.
 config :track_my_job_ex, TrackMyJobEx.Repo,
-  database: Path.expand("../track_my_job_ex_test.db", __DIR__),
+  url:
+    System.get_env("DATABASE_URL") ||
+      "postgres://postgres:postgres@localhost/track_my_job_ex_test",
   pool_size: 5,
-  pool: Ecto.Adapters.SQL.Sandbox,
-  journal_mode: :wal,
-  foreign_keys: :on,
-  busy_timeout: 5_000
+  pool: Ecto.Adapters.SQL.Sandbox
 
 # We don't run a server during test. If one is required,
 # you can enable the server option below.

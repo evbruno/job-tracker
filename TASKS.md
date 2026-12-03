@@ -2,13 +2,55 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 26 — Test Coverage Reporting and Improvements
+**Current phase:** Phase 27 — PostgreSQL Migration
 
-**Overall status:** Phases 1–26 complete.
+**Overall status:** Phases 1–27 complete.
 
-**Current milestone:** Phase 26 — Test Coverage Reporting and Improvements.
+**Current milestone:** Phase 27 — PostgreSQL Migration.
 
-**Current task group:** Phase 26 complete; awaiting review.
+**Current task group:** Phase 27 complete; awaiting review.
+
+---
+
+## Phase 27 — PostgreSQL Migration
+
+- [x] Switch app/dev/test/release Repo configuration to PostgreSQL.
+- [x] Preserve versioned migrations and make them PostgreSQL-compatible.
+- [x] Add a safe, transactional Mix task to import all data from SQLite.
+- [x] Make the normal seed flow create usable demo data.
+- [x] Configure the public host `jobs.bruno.api.br`.
+- [x] Update CI, setup, deployment, and database documentation.
+- [x] Test PostgreSQL migrations, the full suite, seed flow, and SQLite import.
+- [x] Run `mix precommit`.
+
+**Acceptance criteria:**
+- Fresh PostgreSQL databases can be migrated using the current Ecto history.
+- Case-insensitive account/tag/company/recruiter behavior works on PostgreSQL.
+- SQLite data imports without altering the source, preserving ids and relations;
+  import refuses to overwrite existing destination data and rolls back failures.
+- `mix ecto.setup` creates demo data and the application works on PostgreSQL.
+- Production configuration uses `DATABASE_URL` and
+  `PHX_HOST=jobs.bruno.api.br`.
+- `mix precommit` passes.
+
+**Completion notes:** The application Repo and all default environments use
+PostgreSQL; local dev/test defaults use the supplied `postgres` credentials, and
+production requires `DATABASE_URL`. The existing migration history was retained
+and translated for PostgreSQL, including expression indexes for case-insensitive
+uniqueness/filtering, PostgreSQL bytea and array-compatible columns, and portable
+sort ordering. `mix postgres.import_sqlite PATH` reads SQLite through a separate
+source Repo, imports all records atomically into an empty migrated PostgreSQL
+target, preserves ids/timestamps/relations, advances serial sequences, and never
+writes the source. `mix ecto.setup` now seeds an idempotent demo user and five
+applications. Configured the temporary host in deploy/runtime settings and
+enabled PostgreSQL service-backed CI. The full suite and importer integration
+test pass; `mix precommit` passes with 402 tests.
+The Postgrex dependency is constrained to the compatible `~> 0.23.0` series.
+The Docker image service label matches the separate Kamal service
+`job-tracker2`.
+Makefile targets `db-backup` and `db-restore` support a verified custom-format
+dump and a non-overwriting staging restore. The production host is
+`jobs.bruno.api.br`.
 
 ---
 

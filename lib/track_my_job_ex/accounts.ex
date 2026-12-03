@@ -18,11 +18,10 @@ defmodule TrackMyJobEx.Accounts do
   @doc """
   Gets a user by email.
 
-  Email comparisons are case-insensitive because the users table uses
-  `COLLATE NOCASE` on the email column.
+  Email comparisons are case-insensitive through a functional unique index.
   """
   def get_user_by_email(email) when is_binary(email) do
-    Repo.get_by(User, email: email)
+    Repo.one(from(user in User, where: fragment("lower(?) = lower(?)", user.email, ^email)))
   end
 
   @doc """
@@ -32,7 +31,7 @@ defmodule TrackMyJobEx.Accounts do
   """
   def get_user_by_email_and_password(email, password)
       when is_binary(email) and is_binary(password) do
-    user = Repo.get_by(User, email: email)
+    user = get_user_by_email(email)
     if User.valid_password?(user, password), do: user
   end
 

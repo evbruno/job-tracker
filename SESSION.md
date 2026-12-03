@@ -7,12 +7,12 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 26 — Test Coverage Reporting and Improvements.
-- **Current task group:** Phase 26 complete.
-- **Next task:** Await review of Phase 26.
-- **Overall status:** Phases 1–26 complete.
-- **Verification:** `mix precommit` passes (400 tests); coverage is 86.25%.
-- **Last commit:** Phase 26: Add test coverage reporting.
+- **Current phase:** Phase 27 — PostgreSQL Migration.
+- **Current task group:** PostgreSQL operations follow-up complete; awaiting review.
+- **Next task:** Review the backup/restore targets and updated production hostname.
+- **Overall status:** Phases 1–27 complete.
+- **Verification:** `mix precommit` passes (402 tests).
+- **Last commit:** `11eba8a` — Phase 27.11: Add PostgreSQL backup/restore targets.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -38,6 +38,24 @@ defaults to that issuer's `/mcp`. OAuth metadata endpoint construction is
 slash-safe.
 
 ## Assumptions Made
+
+- 2026-12-02 — PostgreSQL replaces SQLite for application runtime, development,
+  and tests. Existing versioned migrations are retained and translated instead
+  of squashing history; a one-time command copies data from a consistent,
+  current-schema SQLite backup into a fresh migrated PostgreSQL database.
+  Existing SQLite backup scripts remain for source-backup purposes only.
+- 2026-12-02 — Local development/test defaults use the supplied
+  `postgres`/`postgres` credentials. Production requires a secret `DATABASE_URL`.
+  `mix ecto.setup` seeds `demo@example.com` and five sample applications; the
+  password is supplied through `DEMO_SEED_PASSWORD` or a hidden prompt.
+- 2026-12-02 — SQLite import replaces PostgreSQL's migration-seeded status rows
+  with source statuses to preserve ids, and refuses any target containing
+  application data. The import is one transaction and leaves the source file
+  untouched.
+- 2026-12-03 — The production hostname is `jobs.bruno.api.br`; Kamal service
+  and Docker label are `job-tracker2`.
+  PostgreSQL connection credentials are supplied only through the Kamal
+  `DATABASE_URL` secret; PostgreSQL initialization variables are not app env.
 
 - 2026-12-02 — Position type is one optional category with the values `Direct`,
   `Agency`, `Contract`, and `Freelance`; blank means unspecified. Agency is the
@@ -275,6 +293,86 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-03
+
+- **Done:** Added `make db-backup` and `make db-restore` for verified custom
+  PostgreSQL dumps and safe restore into a new staging database. Updated the
+  active Kamal host, Phoenix host fallback, allowed MCP origin, and deployment
+  docs from `jobs.bruno.xyz.br` to `jobs.bruno.api.br`.
+- **Verification:** `make -n db-backup`, `make -n db-restore DUMP=...`,
+  `git diff --check`, and `mix precommit` pass (402 tests). Backup and restore
+  commands were dry-run only; no production database operation was run.
+- **Commit:** `11eba8a` — `Phase 27.11: Add PostgreSQL backup/restore targets`.
+- **Next:** Review the local commit; verify DNS and Cloudflare settings before
+  deploying the hostname change.
+
+### 2026-12-02
+
+- **Done:** Updated GitHub Actions checkout and cache actions to their Node.js
+  24-compatible major versions (`actions/checkout@v5` and `actions/cache@v5`).
+- **Verification:** `mix precommit` passes (402 tests). The reported deprecated
+  `xref: [exclude: ...]` setting is not present in the current repository;
+  `mix.exs` contains no `xref` configuration, so there was nothing to migrate
+  to `elixirc_options`.
+- **Commit:** Pending.
+- **Next:** Re-run CI to confirm the runner warnings are cleared.
+
+### 2026-12-02
+
+- **Done:** Set Kamal's service and network alias, plus the Docker image service
+  label, to `job-tracker2` for the separate deployment.
+- **Verification:** `git diff --check` and `mix precommit` pass (402 tests).
+- **Commit:** `733b5f0` — `Phase 27.8: Set distinct Kamal service identity`.
+- **Next:** Verify the deployed app container's private network route to
+  `infrastructure-postgres` and configure the `DATABASE_URL` secret.
+
+### 2026-12-02
+
+- **Done:** Updated the Kamal deployment settings to the user-provided
+  `jobs.bruno.xyz.br` hostname, removed PostgreSQL container bootstrap variables
+  and duplicate cleartext database URL from the app environment, and aligned the
+  Docker service label with the existing Kamal service name.
+- **Verification:** `mix precommit` passes (402 tests).
+- **Commit:** `91acba4` — `Phase 27.6: Clean up Kamal database environment`.
+- **Blockers:** Confirm that the Kamal app container can resolve and reach
+  `infrastructure-postgres` on a shared/private Docker network; add the password
+  to the Kamal `DATABASE_URL` secret.
+- **Next:** Complete network reachability and secret provisioning before redeploy.
+
+### 2026-12-02
+
+- **Done:** Changed the Docker image `service` label to `job-tracker2`.
+- **Verification:** `git diff --check` and `mix precommit` pass (402 tests).
+- **Commit:** `2921a26` — `Phase 27.4: Set temporary Kamal service label`.
+- **Next:** Align Kamal's `service` and network alias with this label before
+  deploying the temporary service.
+
+### 2026-12-02
+
+- **Done:** Constrained Postgrex to `~> 0.23.0` instead of an unbounded
+  requirement.
+- **Verification:** `mix deps.get` and `mix precommit` pass; 402 tests.
+- **Commit:** `80e36d7` — `Phase 27.2: Pin Postgrex compatible range`.
+- **Next:** Await review.
+
+### 2026-12-02
+
+- **Done:** Phase 27 — switched runtime/dev/test to PostgreSQL, preserved and
+  adapted the Ecto migration history, added the transactional
+  `mix postgres.import_sqlite` importer, made demo seeding idempotent and wired
+  into `mix ecto.setup`, configured `jobtracker2.bruno.api.br`, and updated CI,
+  product, setup, deployment, and agent documentation.
+- **Verification:** Local PostgreSQL migrations and `mix setup` pass. The
+  SQLite importer integration test verifies relational records, id preservation,
+  serial sequence advancement, and refusal to overwrite a non-empty target.
+  `mix precommit` passes with 402 tests.
+- **Commit:** `8c3e27b` — `Phase 27: Migrate application to PostgreSQL`.
+- **Assumptions:** See the Phase 27 decisions in Assumptions Made above.
+- **Blockers:** Production PostgreSQL provisioning, secret injection, source
+  backup/import, DNS/TLS, and traffic cutover remain operator actions.
+- **Next:** Review Phase 27; provision the production database and DNS/TLS, then
+  perform a rehearsed SQLite backup/import and verified cutover.
 
 ### 2026-12-02
 
