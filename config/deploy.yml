@@ -12,7 +12,7 @@ servers:
 
 proxy:
   ssl: true
-  host: jobs.bruno.xyz.br
+  host: jobs.bruno.api.br
   app_port: 4000
   healthcheck:
     path: /health
@@ -25,8 +25,8 @@ registry:
 
 env:
   clear:
-    PHX_HOST: jobs.bruno.xyz.br
-    MCP_ALLOWED_ORIGINS: https://jobs.bruno.xyz.br
+    PHX_HOST: jobs.bruno.api.br
+    MCP_ALLOWED_ORIGINS: https://jobs.bruno.api.br
     RELEASE_DISTRIBUTION: name
     RELEASE_NODE: track_my_job_ex@127.0.0.1
   secret:

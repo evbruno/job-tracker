@@ -8,11 +8,11 @@ Update it before ending every session.
 ## Current State
 
 - **Current phase:** Phase 27 — PostgreSQL Migration.
-- **Current task group:** Phase 27 complete; awaiting review.
-- **Next task:** Review Phase 27, then plan the production data import and cutover.
+- **Current task group:** PostgreSQL operations follow-up complete; awaiting review.
+- **Next task:** Review the backup/restore targets and updated production hostname.
 - **Overall status:** Phases 1–27 complete.
 - **Verification:** `mix precommit` passes (402 tests).
-- **Last commit:** `733b5f0` — Phase 27.8: Set distinct Kamal service identity.
+- **Last commit:** Pending PostgreSQL operations follow-up commit.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -52,8 +52,8 @@ slash-safe.
   with source statuses to preserve ids, and refuses any target containing
   application data. The import is one transaction and leaves the source file
   untouched.
-- 2026-12-02 — The currently configured production hostname is
-  `jobs.bruno.xyz.br`; Kamal service and Docker label remain `job-tracker`.
+- 2026-12-03 — The production hostname is `jobs.bruno.api.br`; Kamal service
+  and Docker label are `job-tracker2`.
   PostgreSQL connection credentials are supplied only through the Kamal
   `DATABASE_URL` secret; PostgreSQL initialization variables are not app env.
 
@@ -293,6 +293,19 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-03
+
+- **Done:** Added `make db-backup` and `make db-restore` for verified custom
+  PostgreSQL dumps and safe restore into a new staging database. Updated the
+  active Kamal host, Phoenix host fallback, allowed MCP origin, and deployment
+  docs from `jobs.bruno.xyz.br` to `jobs.bruno.api.br`.
+- **Verification:** `make -n db-backup`, `make -n db-restore DUMP=...`,
+  `git diff --check`, and `mix precommit` pass (402 tests). Backup and restore
+  commands were dry-run only; no production database operation was run.
+- **Commit:** Pending.
+- **Next:** Review the local commit; verify DNS and Cloudflare settings before
+  deploying the hostname change.
 
 ### 2026-12-02
 
