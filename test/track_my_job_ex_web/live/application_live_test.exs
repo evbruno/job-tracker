@@ -684,6 +684,31 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
       assert JobApplications.get_application!(scope, application.id).status.slug == "applied"
     end
 
+    test "renders status-change notes as sanitized Markdown", %{conn: conn} do
+      user = user_fixture()
+      scope = Scope.for_user(user)
+      application = application_fixture(scope)
+      applied = JobApplications.get_status_by_slug("applied")
+
+      {:ok, view, _html} =
+        conn |> log_in_user(user) |> live(~p"/applications/#{application.id}")
+
+      view
+      |> form("#status-change-form", %{
+        "status_change" => %{
+          "status_id" => to_string(applied.id),
+          "notes" => "**Strong** note <script>alert('xss')</script>"
+        }
+      })
+      |> render_submit()
+
+      [_, latest] = JobApplications.list_status_history(scope, application)
+
+      assert has_element?(view, "#history-#{latest.id}-notes strong", "Strong")
+      refute has_element?(view, "#history-#{latest.id}-notes script")
+      refute render(view) =~ "alert('xss')"
+    end
+
     test "rejects changing to the current status", %{conn: conn} do
       user = user_fixture()
       scope = Scope.for_user(user)

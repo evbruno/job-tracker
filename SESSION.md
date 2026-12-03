@@ -7,11 +7,13 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 26 — Test Coverage Reporting and Improvements.
-- **Current task group:** Phase 26 complete.
-- **Next task:** Await review of Phase 26.
-- **Overall status:** Phases 1–26 complete.
-- **Verification:** `mix precommit` passes (400 tests); coverage is 86.25%.
+- **Current phase:** Phase 27 — CV Markdown, Application Materials, and User Config.
+- **Current task group:** Phase 27.1 — Markdown rendering (in progress).
+- **Next task:** Continue with Phase 27.2 application materials, then finish
+  cover-letter Markdown rendering and MCP documentation.
+- **Overall status:** Phases 1–26 complete; Phase 27 implementation underway.
+- **Verification:** Phase 27 focused tests pass (101 tests); `mix precommit`
+  passes (405 tests).
 - **Last commit:** Phase 26: Add test coverage reporting.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
@@ -39,6 +41,19 @@ slash-safe.
 
 ## Assumptions Made
 
+- 2026-12-03 — Phase 27 plan: resume bodies and application cover letters remain
+  strings, interpreted as Markdown for display/printing; status-change notes
+  also render as Markdown. Markdown-generated HTML must be sanitized. Each
+  application links to at most one resume, while a
+  resume can be reused; deleting a resume unlinks it without deleting the
+  application or its cover letter. User Config profile values prefill new
+  resumes only. Application materials use browser Print / Save as PDF, not
+  server-side PDF generation. Custom print CSS is user-scoped, size-limited,
+  and cannot load external resources. MCP work is limited to marking resume
+  bodies, application cover letters, and status-change notes as Markdown source
+  in field descriptions and `contentMediaType: "text/markdown"` annotations
+  where supported. Descriptions are the reliable signal; MCP returns source,
+  not rendered HTML.
 - 2026-12-02 — Position type is one optional category with the values `Direct`,
   `Agency`, `Contract`, and `Freelance`; blank means unspecified. Agency is the
   selected label for recruitment-agency opportunities. MCP application URLs
@@ -238,6 +253,9 @@ slash-safe.
 
 ## Blockers and Open Questions
 
+- Phase 27: decide whether the print view includes an application/company
+  heading above the CV and cover letter.
+
 Operator-only blockers (no code blocker):
 
 - Real domain/DNS and a TLS certificate, plus load-balancer/proxy configuration.
@@ -259,15 +277,18 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 ## Next Actions
 
-1. Await review of Phase 25 — Position Type and MCP Application URLs.
-2. Operator: provision DNS/TLS, the persistent volume, and production secrets.
-3. Operator: connect monitoring/log aggregation and schedule encrypted off-site
+1. Continue Phase 27.2 application materials.
+2. Finish 27.1 cover-letter rendering and MCP Markdown documentation once the
+   field exists.
+3. Resolve the print-heading choice before implementing the print view.
+4. Operator: provision DNS/TLS, the persistent volume, and production secrets.
+5. Operator: connect monitoring/log aggregation and schedule encrypted off-site
    backups; run a restore drill.
-4. On the real host, run `bin/migrate`, verify `/health` returns `200`, and
+6. On the real host, run `bin/migrate`, verify `/health` returns `200`, and
    confirm the HTTPS redirect, HSTS, and `Secure` cookies through the proxy.
-5. Deploy and keep one application instance per SQLite database file. Do not
+7. Deploy and keep one application instance per SQLite database file. Do not
    scale horizontally against a shared volume.
-6. Re-run `mix precommit` after any change. Do not release until the operator
+8. Re-run `mix precommit` after any change. Do not release until the operator
    checklist in `docs/DEPLOYMENT.md` is complete.
 
 ---
@@ -275,6 +296,40 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-03
+
+- **Done:** Began Phase 27.1. Added MDEx 0.15 for Markdown parsing and
+  Ammonia-backed sanitization; resume bodies and status-change notes now render
+  Markdown. MCP field descriptions identify resume bodies and status notes as
+  Markdown source, while responses continue returning stored source.
+- **Verification:** Focused Markdown, resume/application LiveView, and MCP tests
+  pass (101 tests); `mix precommit` passes (405 tests).
+- **Assumptions:** The current Phantom MCP field DSL does not support
+  `contentMediaType`; descriptions are used as the compatibility signal.
+  Earmark was avoided because the available version reports a stored-XSS
+  advisory. Cover-letter rendering/schema docs follow once that field is added
+  in 27.2.
+- **Blockers:** Print-view heading choice remains open.
+- **Next:** Implement 27.2 application materials, then complete the dependent
+  cover-letter Markdown work.
+
+### 2026-12-03
+
+- **Done:** Created the `cv-markdown-print-plan` worktree and documented Phase
+  27 in `PRODUCT.md` and `TASKS.md`: Markdown CV rendering, application-linked
+  resumes and cover letters, browser print-to-PDF, and User Config defaults and
+  print CSS. Added the requested Markdown rendering for status-change notes.
+- **Verification:** Documentation-only review; no application code or tests
+  changed or run. Implementation has not started.
+- **Assumptions:** One resume per application (reusable across applications);
+  status notes, CV bodies, and cover letters render sanitized Markdown; profile
+  values prefill new resumes only; deleting a resume unlinks it; browser
+  print-to-PDF; MCP schema/description changes are limited to identifying the
+  affected fields as Markdown source, not HTML.
+- **Blockers:** Await user approval and decide whether the print view should
+  include an application/company heading.
+- **Next:** Review the Phase 27 plan, then begin task 27.1 after approval.
 
 ### 2026-12-02
 

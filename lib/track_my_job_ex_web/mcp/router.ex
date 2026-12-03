@@ -188,7 +188,8 @@ defmodule TrackMyJobExWeb.MCP.Router do
       required: true,
       description: "The target status slug from statuses_list, for example \"interviewing\"."
 
-    field :notes, :string, description: "Optional notes, up to 2,000 characters."
+    field :notes, :string,
+      description: "Optional Markdown source notes (not HTML), up to 2,000 characters."
   end
 
   tool :applications_status_history, Tools, [] do
@@ -205,7 +206,10 @@ defmodule TrackMyJobExWeb.MCP.Router do
 
   tool :resumes_create, Tools, [] do
     field :title, :string, required: true, description: "The resume title."
-    field :body, :string, required: true, description: "The resume text."
+
+    field :body, :string,
+      required: true,
+      description: "Resume body as Markdown source (not HTML)."
 
     field :email, :string,
       description: "Contact email; defaults to the account email when omitted."
@@ -230,7 +234,7 @@ defmodule TrackMyJobExWeb.MCP.Router do
     field :id, :integer, required: true, description: "The resume id."
 
     field :title, :string, description: "The resume title."
-    field :body, :string, description: "The resume text."
+    field :body, :string, description: "Resume body as Markdown source (not HTML)."
     field :email, :string, description: "Contact email."
     field :full_name, :string, description: "Full name; blank clears it."
     field :headline, :string, description: "Headline or current role; blank clears it."

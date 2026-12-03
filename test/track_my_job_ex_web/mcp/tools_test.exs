@@ -25,6 +25,18 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
   end
 
   describe "applications" do
+    test "documents Markdown source in the tool schemas", %{session: session} do
+      resume_tool = Phantom.Router.get_tool(Router, session, "resumes_create")
+      status_tool = Phantom.Router.get_tool(Router, session, "applications_change_status")
+      resume_schema = Phantom.Tool.to_json(resume_tool).inputSchema
+      status_schema = Phantom.Tool.to_json(status_tool).inputSchema
+
+      assert resume_schema.properties.body.description =~ "Markdown source"
+      assert resume_schema.properties.body.description =~ "not HTML"
+      assert status_schema.properties.notes.description =~ "Markdown source"
+      assert status_schema.properties.notes.description =~ "not HTML"
+    end
+
     test "create returns the application with the default status", %{
       session: session
     } do
@@ -112,7 +124,7 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
         call_tool(session, :applications_change_status, %{
           "id" => app.id,
           "status" => "interview",
-          "notes" => "Great call"
+          "notes" => "**Great** call"
         })
 
       assert not failed?(changed)
@@ -121,6 +133,7 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
       # history now has 2
       history = call_tool(session, :applications_status_history, %{"id" => app.id})
       assert length(history.structuredContent["history"]) == 2
+      assert List.last(history.structuredContent["history"])["notes"] == "**Great** call"
 
       # list
       listed = call_tool(session, :applications_list, %{})
@@ -230,6 +243,7 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
       assert not failed?(result)
       resume = result.structuredContent["resume"]
       assert resume["title"] == "Backend resume"
+      assert resume["body"] == "Experience"
       assert resume["email"] == "candidate@example.com"
       assert resume["tags"] |> Enum.map(& &1["name"]) == ["remote"]
 

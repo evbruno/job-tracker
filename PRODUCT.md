@@ -54,6 +54,9 @@ Fields:
 - Job description (max 20,000 characters).
 - Benefits and perks (optional plain text), for notes such as PTO and provided
   equipment.
+- Cover letter (optional Markdown text), tailored to this application.
+- Linked resume (optional): one of the current user's existing resumes. A resume
+  may be linked to multiple applications.
 - Job posting URL (must be a valid `http`/`https` URL when present).
 - Company name (required, plain text, max 255 characters).
 - Recruiter name (optional, plain text, max 255 characters).
@@ -80,6 +83,8 @@ Users can:
 - List and filter applications.
 - Delete applications.
 - Change application status.
+- Link one of their resumes to an application and edit an application-specific
+  cover letter.
 
 Application creation timestamps in the list are displayed in the current user's
 time zone, including the applicable time-zone abbreviation. Stored timestamps
@@ -168,6 +173,10 @@ Requirements:
 - Status updates and history creation must be atomic.
 - History must be displayed chronologically (oldest first).
 - Users can add context to a status change through optional notes.
+- Status-change notes are interpreted as Markdown when displayed, including in
+  the status history and application materials print view when history is shown.
+  Generated HTML is sanitized; raw user HTML is not trusted. Notes remain
+  append-only and are stored as text.
 
 ### 3.4 Tags
 
@@ -247,9 +256,32 @@ The details page displays:
 - Recruiter name (if any).
 - Current status.
 - Tags.
+- Linked resume, when set.
+- Cover letter, when present.
 - Complete status history.
 
-Users can edit application details and change status from this page.
+Users can edit application details and change status from this page. The linked
+resume is an in-app link to the resume details page.
+
+#### Application Materials and Print View
+
+- An application may link to at most one resume owned by the same user. A resume
+  may be linked to multiple applications. The link reuses the resume record; it
+  does not copy or snapshot its content.
+- Selecting a resume must validate ownership through scoped context functions.
+  Another user's resume behaves as not found and cannot be linked.
+- Deleting a resume removes its application link without deleting the
+  application or cover letter.
+- Cover letters are optional Markdown text stored on the application. Blank
+  cover letters are stored as `NULL`.
+- Users can open an authenticated, print-friendly application materials page
+  containing the linked resume and, when present, its cover letter. The page
+  uses browser Print / Save as PDF; the app does not generate or store PDF files.
+- Print CSS controls typography, margins, page breaks, and hides application
+  navigation and print controls. Documents remain readable in grayscale and do
+  not rely on background colors.
+- Whether the print view includes a small application/company heading is an
+  open presentation decision.
 
 ### 3.7 Resumes
 
@@ -257,7 +289,8 @@ A resume is a user-owned CV version. Users keep many resumes at once. Each resum
 
 Fields:
 - Title (required, max 255 characters), for example `Backend — 2026`.
-- Body (required, plain text, max 50,000 characters). Line breaks are preserved when displayed.
+- Body (required, Markdown text, max 50,000 characters). Existing plain-text
+  bodies remain valid and display as paragraphs/line breaks as appropriate.
 - Email (required, valid email address, max 255 characters). Prefilled with the signed-in user's email when a resume is created; the user may change it.
 - Full name (optional, max 255 characters).
 - Headline (optional, max 255 characters), for example `Senior backend engineer`.
@@ -272,6 +305,8 @@ Fields:
 
 Users can:
 - Create resumes. The create form prefills the email from the current user's account.
+- New resumes prefill optional profile values from User Config when available;
+  existing resumes are not changed when profile defaults are edited.
 - Edit resume details.
 - View resume details.
 - List their own resumes, most recently updated first.
@@ -286,16 +321,48 @@ Resumes share the existing user-owned tag vocabulary with applications. Tags can
 - Text values are trimmed. Optional blank text fields and blank URLs are stored as `NULL`.
 - The email must contain an `@` sign, have no spaces, commas, or semicolons, and be at most 255 characters.
 - URL fields must be absolute `http`/`https` URLs with a host when present.
-- URLs are rendered only through the safe URL helper. The body is escaped and displayed with its line breaks preserved.
+- URLs are rendered only through the safe URL helper. Markdown is converted to
+  HTML and sanitized before rendering; raw user HTML is not trusted. The same
+  Markdown safety rules apply to application cover letters and status-change
+  notes.
 - `updated_at` changes when resume fields are edited or tags are added or removed.
 
 #### Resume Deletion
 
-Resumes are hard-deleted together with their tag links (cascade). Tags are never deleted as a side effect.
+Resumes are hard-deleted together with their tag links (cascade). Any
+application links to the resume are removed; applications and their cover
+letters remain. Tags are never deleted as a side effect.
 
-Linking resumes to applications, file uploads or attachments, PDF generation, version comparison, and default/primary resumes are out of scope for this version.
+File uploads or attachments, server-side PDF generation or PDF storage, version
+comparison, and default/primary resumes are out of scope for this feature.
 
-### 3.8 MCP Access
+### 3.8 User Config
+
+Each user can manage a profile used as defaults for newly created resumes.
+Initial profile fields:
+
+- Full name.
+- Headline.
+- Phone.
+- Location.
+- LinkedIn URL.
+- GitHub URL.
+- Portfolio URL.
+- Optional custom CSS for that user's CV print view.
+
+Profile fields are optional; URLs, when present, must be absolute `http`/`https`
+URLs with a host and render through the safe URL helper. Existing resume values
+remain independent and are not overwritten when profile defaults change.
+New resumes prefill these profile values; users may edit them per resume.
+
+Custom CSS applies only to the signed-in user's CV print view. It is size-limited
+and rejects external resource loading (including `@import` and URL-based
+resources). A reset-to-default action is available. The default print layout
+must remain readable if custom CSS is blank or invalid.
+
+All profile reads and writes are scoped to the signed-in user.
+
+### 3.9 MCP Access
 
 The application exposes its application and resume functionality as a Model
 Context Protocol (MCP) server so other agents can use it.
@@ -326,12 +393,25 @@ Context Protocol (MCP) server so other agents can use it.
 - Tool surface: full CRUD for applications and resumes, plus read-only
   `account_get`, `tags_list`, and `statuses_list`. Each tool acts only on the
   token owner's records; another user's identifiers behave as not found.
+- The resume-list MCP tool accepts an optional `include_application_linked`
+  boolean. It defaults to `false`, so the default listing returns only global
+  resumes that are not linked to any application. When `true`, the listing also
+  includes application-linked resumes. This flag describes the association only;
+  it does not imply that a resume's content was tailored or forked.
 - Application tools accept, update, filter by, and return the optional
   `position_type` (`direct`, `agency`, `contract`, or `freelance`). Every
   serialized application also includes `application_url`, an absolute HTTPS
   link built from the configured public endpoint URL and the application's
   `/applications/:id` path. The URL is generated by the server, not accepted
   from MCP input.
+- MCP fields carrying resume bodies, application cover letters, or
+  status-change notes accept and return Markdown source text, never rendered
+  HTML. Their tool input/output schemas must identify the fields as Markdown
+  with `contentMediaType: "text/markdown"` where supported, and each field's
+  description must explicitly say it is Markdown source (not HTML). Descriptions
+  are the compatibility baseline because consumers may ignore schema
+  annotations. Returned values remain the stored Markdown source. Any HTML
+  generated for web display is sanitized.
 - Ownership rules from section 4 apply unchanged: every tool derives the
   `%Scope{}` from the authenticated token, re-fetches records through scoped
   context functions, validates submitted tag ids against the owner, and never
@@ -346,7 +426,7 @@ Context Protocol (MCP) server so other agents can use it.
   represents one authorization/token family; revoking it disables its access
   and refresh tokens. The plaintext is never retrievable afterwards.
 
-### 3.9 Dashboard Summary
+### 3.10 Dashboard Summary
 
 The authenticated dashboard displays user-scoped counts for applications, tags, and resume versions, plus the number of in-progress applications. In-progress includes non-archived applications in Interested, Applied, Screening, Interview, Technical Interview, Final Interview, Offer, Accepted, and On Hold. Ghosted applications are excluded. Each count links to its relevant list page (the in-progress count links to applications).
 
@@ -393,6 +473,7 @@ Use the latest stable versions of Elixir, Phoenix, and LiveView available at pro
 - HEEx templates
 - Tailwind CSS
 - Phoenix components
+- MDEx for Markdown parsing and sanitized HTML rendering.
 
 ### Authentication
 - Phoenix authentication generator or equivalent established solution.
@@ -452,7 +533,8 @@ Use the latest stable versions of Elixir, Phoenix, and LiveView available at pro
 - Login rate limiting.
 - Per-user timezone settings.
 - Editing or deleting individual status history entries.
-- Resume file uploads, PDF generation, version comparison, and linking resumes to applications.
+- Resume file uploads, server-side PDF generation/storage, version comparison,
+  and default/primary resumes.
 - Password reset and email confirmation flows (users are provisioned by the Mix task; remove or disable these generator-provided flows).
 - Client ID Metadata Documents, confidential OAuth clients, and stdio transport
   for the MCP endpoint. The MCP server supports public clients through DCR and
@@ -495,10 +577,15 @@ The MVP is successful when a user can:
 | Resume versions | Many independent resumes per user; no version chain or default resume |
 | Resume email | Prefilled from the signed-in user's email; editable and required |
 | Resume tags | Shared with applications; inline creation supported |
-| Resume deletion | Hard delete, cascades to tag links |
+| Resume deletion | Hard delete, cascades to tag links and removes application links |
 | Resume listing | Most recently updated first; no filters or pagination in this version |
 | Resume extras | Full name, headline, phone, and location are optional fields |
-| Resume scope | Text only; no file uploads, PDF generation, or application links |
+| Resume scope | Markdown-rendered text; browser print-to-PDF, no file uploads or server-side PDF generation/storage |
+| Application resume link | Each application links to at most one owned resume; a resume can be reused across applications |
+| Application cover letter | Optional Markdown text stored on the application |
+| CV print view | Application materials print view uses browser Print / Save as PDF |
+| User Config | Optional profile defaults prefill new resumes; existing resumes remain unchanged |
+| Custom CV CSS | User-scoped, size-limited CSS applies only to that user's print view and cannot load external resources |
 | MCP endpoint | Streamable HTTP at `/mcp` |
 | MCP authentication | PATs remain supported; OAuth 2.1 Authorization Code + PKCE, DCR, user consent, resource-bound access tokens, rotating refresh tokens |
 | MCP transport library | Phantom MCP (`phantom_mcp`) |

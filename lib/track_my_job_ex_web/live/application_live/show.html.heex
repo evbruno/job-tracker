@@ -300,13 +300,13 @@
               {Formatters.format_utc_datetime(entry.changed_at)}
             </time>
           </div>
-          <p
+          <div
             :if={entry.notes}
             id={"#{dom_id}-notes"}
-            class="mt-1.5 max-w-prose border-l-2 border-rule pl-2 text-sm leading-relaxed text-ink"
+            class="markdown-content mt-1.5 max-w-prose border-l-2 border-rule pl-2 text-sm text-ink"
           >
-            {entry.notes}
-          </p>
+            {TrackMyJobExWeb.Markdown.render(entry.notes)}
+          </div>
         </li>
       </ol>
     </div>

@@ -2,13 +2,115 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 26 — Test Coverage Reporting and Improvements
+**Current phase:** Phase 27 — CV Markdown, Application Materials, and User Config
 
 **Overall status:** Phases 1–26 complete.
 
-**Current milestone:** Phase 26 — Test Coverage Reporting and Improvements.
+**Current milestone:** Phase 27 — CV Markdown, Application Materials, and User Config.
 
-**Current task group:** Phase 26 complete; awaiting review.
+**Current task group:** Phase 27.1 — Markdown rendering (in progress).
+
+---
+
+## Phase 27 — CV Markdown, Application Materials, and User Config
+
+The plan was approved and implementation is underway. This phase supersedes the
+earlier product decision that resume/application linking and PDF output were out
+of scope.
+
+### 27.1 Markdown rendering
+
+- [x] Select and add a Markdown parser; justify the dependency.
+- [ ] Render resume bodies, application cover letters, and status-change notes
+  as Markdown.
+- [x] Sanitize generated HTML; do not trust raw user HTML.
+- [x] Keep existing plain-text resume bodies readable without conversion.
+- [ ] Update MCP tool schemas and field descriptions for resume bodies,
+  application cover letters, and status-change notes: mark Markdown strings
+  with `contentMediaType: "text/markdown"` where supported; explicitly describe
+  them as Markdown source, not HTML. Treat descriptions as the reliable signal
+  because clients may ignore schema annotations. MCP responses return stored
+  Markdown source, not rendered HTML.
+
+**Progress:** MDEx 0.15 is used for CommonMark rendering and its built-in
+Ammonia-backed sanitizer. It was selected instead of Earmark because the
+available Earmark release reported a stored-XSS security advisory. Resume bodies
+and status-change notes render as sanitized Markdown; existing plain-text resume
+bodies remain legible. MCP resume-body and status-note descriptions identify
+Markdown source and responses continue returning stored source. The current
+Phantom MCP field DSL does not expose `contentMediaType`, so descriptions are
+the available signal. Cover-letter rendering and schema documentation follow
+when the application field is implemented in 27.2.
+
+### 27.2 Application materials
+
+- [ ] Add an optional Markdown cover-letter field to applications.
+- [ ] Allow each application to link to at most one current-user resume; permit
+  one resume to be reused by multiple applications.
+- [ ] Validate resume ownership in scoped context functions; reject cross-user
+  or unknown resume IDs.
+- [ ] Add resume selection to application create/edit, and show a resume link on
+  application details and in the application list.
+- [ ] When a resume is deleted, remove its application link without deleting the
+  application or cover letter.
+
+### 27.3 User Config
+
+- [ ] Add a scoped user profile configuration page and persistence for optional
+  full name, headline, phone, location, LinkedIn URL, GitHub URL, and portfolio
+  URL defaults.
+- [ ] Validate profile URLs as absolute HTTP(S) URLs with a host.
+- [ ] Prefill new resumes from profile defaults; do not alter existing resumes
+  when profile defaults change.
+- [ ] Let the user save or reset custom CV print CSS. Restrict its size and
+  prevent external resource loading; blank or invalid CSS must leave the default
+  print design usable.
+
+### 27.4 Application print view
+
+- [ ] Add an authenticated print-friendly application materials page containing
+  the linked resume and optional cover letter.
+- [ ] Add print CSS for page margins, typography, page breaks, and hiding app
+  navigation/actions.
+- [ ] Provide a Print / Save as PDF action using the browser; do not add a
+  server-side PDF renderer or persist generated PDFs.
+- [ ] Keep output legible in grayscale and test custom CSS application.
+
+### 27.5 Tests and documentation
+
+- [ ] Add migration/context, Markdown safety (including status notes),
+  form, list/detail, print-view, profile-default, and cross-user isolation
+  coverage.
+- [ ] Update `PRODUCT.md`, `TASKS.md`, and `SESSION.md` as implementation
+  progresses.
+- [ ] Run `mix precommit`.
+
+**Acceptance criteria:**
+
+- Resume bodies, cover letters, and status-change notes render supported
+  Markdown safely; existing plain-text resume content remains usable.
+- Applications can link to one of the owner's resumes, and that link is visible
+  in the application list and details page. Other users' resumes cannot be
+  linked or revealed.
+- Application-specific cover letters can be created, edited, viewed, printed,
+  and identified as Markdown source in MCP schemas/descriptions.
+- MCP consumers can identify resume bodies, cover letters, and status-change
+  notes as Markdown source from field descriptions even when they ignore
+  `contentMediaType` annotations; MCP returns source, not rendered HTML.
+- The print view presents the linked CV and optional cover letter and works
+  with browser Print / Save as PDF without server-side PDF generation.
+- User Config values are isolated, validated, prefill new resumes only, and
+  custom CSS cannot load external resources.
+- `mix precommit` passes.
+
+**Planned decisions:** One resume per application; a resume may be reused.
+Deleting a resume unlinks it while preserving the application and cover letter.
+Profile values prefill only new resumes. Application materials use browser
+print-to-PDF. MCP changes are limited to documenting Markdown input/output for
+the affected fields; no unrelated MCP tool additions or behavior changes.
+
+**Open presentation decision:** Whether the print view includes a small
+application/company heading above the CV and cover letter.
 
 ---
 

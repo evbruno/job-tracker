@@ -52,12 +52,9 @@
       <section class="rounded border border-rule bg-surface">
         <h2 class="border-b border-rule px-4 py-3 text-sm font-semibold text-ink">Resume</h2>
         <div class="px-4 py-4">
-          <p
-            id="resume-body"
-            class="max-w-prose whitespace-pre-line break-words text-sm leading-relaxed text-ink"
-          >
-            {@resume.body}
-          </p>
+          <div id="resume-body" class="markdown-content max-w-prose break-words text-sm text-ink">
+            {TrackMyJobExWeb.Markdown.render(@resume.body)}
+          </div>
         </div>
       </section>
     </div>

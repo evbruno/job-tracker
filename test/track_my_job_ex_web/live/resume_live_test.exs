@@ -183,6 +183,20 @@ defmodule TrackMyJobExWeb.ResumeLiveTest do
       assert has_element?(view, "#delete-resume")
     end
 
+    test "renders the resume body as Markdown", %{conn: conn} do
+      user = user_fixture()
+
+      resume =
+        resume_fixture(Scope.for_user(user), %{
+          body: "# Experience\n\nBuilt **reliable** systems."
+        })
+
+      {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/resumes/#{resume.id}")
+
+      assert has_element?(view, "#resume-body h1", "Experience")
+      assert has_element?(view, "#resume-body strong", "reliable")
+    end
+
     test "shows placeholders for missing optional values", %{conn: conn} do
       user = user_fixture()
 
