@@ -12,7 +12,7 @@ Update it before ending every session.
 - **Next task:** Review the backup/restore targets and updated production hostname.
 - **Overall status:** Phases 1–27 complete.
 - **Verification:** `mix precommit` passes (402 tests).
-- **Last commit:** Pending PostgreSQL operations follow-up commit.
+- **Last commit:** `11eba8a` — Phase 27.11: Add PostgreSQL backup/restore targets.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -303,7 +303,7 @@ Add one entry per session, newest first, in this format:
 - **Verification:** `make -n db-backup`, `make -n db-restore DUMP=...`,
   `git diff --check`, and `mix precommit` pass (402 tests). Backup and restore
   commands were dry-run only; no production database operation was run.
-- **Commit:** Pending.
+- **Commit:** `11eba8a` — `Phase 27.11: Add PostgreSQL backup/restore targets`.
 - **Next:** Review the local commit; verify DNS and Cloudflare settings before
   deploying the hostname change.
 
