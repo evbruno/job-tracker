@@ -11,6 +11,7 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
   import Ecto.Changeset
 
   alias TrackMyJobEx.JobApplications.Status
+  alias TrackMyJobEx.Resumes.Resume
   alias TrackMyJobEx.Tags.Tag
 
   @max_position 255
@@ -24,6 +25,7 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
     field :position, :string
     field :description, :string
     field :benefits, :string
+    field :cover_letter, :string
     field :job_posting_url, :string
     field :company_name, :string
     field :recruiter_name, :string
@@ -36,6 +38,7 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
 
     belongs_to :status, Status
     belongs_to :user, TrackMyJobEx.Accounts.User
+    belongs_to :resume, Resume
 
     has_many :status_histories, TrackMyJobEx.JobApplications.ApplicationStatusHistory,
       foreign_key: :application_id
@@ -67,6 +70,8 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
       :position,
       :description,
       :benefits,
+      :cover_letter,
+      :resume_id,
       :job_posting_url,
       :company_name,
       :recruiter_name,
@@ -86,6 +91,7 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
     |> validate_inclusion(:position_type, @position_types)
     |> validate_job_posting_url()
     |> validate_budget()
+    |> foreign_key_constraint(:resume_id)
   end
 
   defp trim_and_normalize(changeset) do
@@ -98,6 +104,8 @@ defmodule TrackMyJobEx.JobApplications.JobApplication do
     |> blank_to_nil(:position_type)
     |> trim(:benefits)
     |> blank_to_nil(:benefits)
+    |> trim(:cover_letter)
+    |> blank_to_nil(:cover_letter)
     |> trim(:job_posting_url)
     |> blank_to_nil(:job_posting_url)
   end

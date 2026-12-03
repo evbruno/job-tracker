@@ -116,6 +116,9 @@ defmodule TrackMyJobExWeb.MCP.Router do
     field :benefits, :string,
       description: "Optional notes about benefits and perks, such as PTO or provided equipment."
 
+    field :cover_letter, :string,
+      description: "Optional cover letter as Markdown source (not HTML)."
+
     field :job_posting_url, :string,
       description: "Optional absolute http or https URL for the job posting."
 
@@ -147,6 +150,9 @@ defmodule TrackMyJobExWeb.MCP.Router do
     field :recruiter_name, :string, description: "The recruiter name; blank clears it."
     field :description, :string, description: "Notes about the application."
     field :benefits, :string, description: "Benefits and perks notes; blank clears it."
+
+    field :cover_letter, :string,
+      description: "Cover letter as Markdown source (not HTML); blank clears it."
 
     field :job_posting_url, :string,
       description: "Absolute http or https URL for the job posting; blank clears it."

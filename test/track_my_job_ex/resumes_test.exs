@@ -11,12 +11,45 @@ defmodule TrackMyJobEx.ResumesTest do
   alias TrackMyJobEx.ResumesFixtures
   alias TrackMyJobEx.Tags
   alias TrackMyJobEx.TagsFixtures
+  alias TrackMyJobEx.UserConfig
 
   setup do
     %{scope: AccountsFixtures.user_scope_fixture()}
   end
 
   describe "new_resume_changeset/2" do
+    test "prefills optional fields from User Config only when omitted", %{scope: scope} do
+      assert {:ok, _config} =
+               UserConfig.update_user_config(scope, %{
+                 full_name: "Ada Lovelace",
+                 headline: "Engineer",
+                 phone: "555-0100",
+                 location: "London",
+                 linkedin_url: "https://linkedin.example/ada"
+               })
+
+      changeset =
+        Resumes.new_resume_changeset(scope, %{
+          title: "Backend",
+          body: "Body",
+          full_name: "Explicit Name",
+          phone: ""
+        })
+
+      assert Ecto.Changeset.get_field(changeset, :full_name) == "Explicit Name"
+      assert Ecto.Changeset.get_field(changeset, :headline) == "Engineer"
+      assert Ecto.Changeset.get_field(changeset, :phone) == nil
+      assert Ecto.Changeset.get_field(changeset, :location) == "London"
+      assert Ecto.Changeset.get_field(changeset, :linkedin_url) == "https://linkedin.example/ada"
+    end
+
+    test "changing User Config leaves existing resume values unchanged", %{scope: scope} do
+      resume = ResumesFixtures.resume_fixture(scope, %{full_name: "Existing Name"})
+      assert {:ok, _config} = UserConfig.update_user_config(scope, %{full_name: "New Default"})
+
+      assert Resumes.get_resume(scope, resume.id).full_name == "Existing Name"
+    end
+
     test "prefills the email from the signed-in user and ignores client ownership", %{
       scope: scope
     } do

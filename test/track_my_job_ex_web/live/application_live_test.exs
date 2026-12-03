@@ -5,6 +5,7 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
   import Phoenix.LiveViewTest
   import TrackMyJobEx.AccountsFixtures
   import TrackMyJobEx.JobApplicationsFixtures
+  import TrackMyJobEx.ResumesFixtures
   import TrackMyJobEx.TagsFixtures
 
   alias TrackMyJobEx.Accounts
@@ -177,6 +178,49 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
       assert application.benefits == "25 days PTO, laptop provided"
       assert application.position_type == "direct"
     end
+
+    test "creates an application with a linked resume and Markdown cover letter", %{conn: conn} do
+      user = user_fixture()
+      resume = resume_fixture(Scope.for_user(user), %{title: "Backend CV"})
+
+      {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/applications/new")
+
+      assert has_element?(view, "#job_application_resume_id option[value='#{resume.id}']")
+
+      view
+      |> form("#application-form",
+        job_application: %{
+          position: "Engineer",
+          company_name: "Acme",
+          resume_id: to_string(resume.id),
+          cover_letter: "## Why Acme\n\nI bring **experience**."
+        }
+      )
+      |> render_submit()
+
+      application = Repo.get_by!(JobApplication, user_id: user.id, position: "Engineer")
+      assert application.resume_id == resume.id
+      assert application.cover_letter == "## Why Acme\n\nI bring **experience**."
+    end
+
+    test "does not allow a forged cross-user resume id", %{conn: conn} do
+      user = user_fixture()
+      other_resume = resume_fixture(Scope.for_user(user_fixture()))
+
+      {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/applications/new")
+
+      html =
+        render_submit(view, "save", %{
+          "job_application" => %{
+            "position" => "Engineer",
+            "company_name" => "Acme",
+            "resume_id" => to_string(other_resume.id)
+          }
+        })
+
+      assert html =~ "invalid or not owned by current user"
+      refute Repo.get_by(JobApplication, user_id: user.id, position: "Engineer")
+    end
   end
 
   describe "index tags" do
@@ -235,6 +279,28 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
     end
   end
 
+  describe "linked resumes in the application list" do
+    test "shows an in-app link to the linked resume", %{conn: conn} do
+      user = user_fixture()
+      scope = Scope.for_user(user)
+      resume = resume_fixture(scope, %{title: "Platform CV"})
+
+      {:ok, application} =
+        JobApplications.create_application(scope, %{
+          position: "Engineer",
+          company_name: "Acme",
+          resume_id: resume.id
+        })
+
+      {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/applications")
+
+      assert has_element?(
+               view,
+               "#applications-#{application.id}-resume-link[href='/resumes/#{resume.id}']"
+             )
+    end
+  end
+
   describe "show" do
     test "renders an application owned by the current user", %{conn: conn} do
       user = user_fixture()
@@ -244,6 +310,32 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
 
       assert has_element?(view, "#application-details")
       assert has_element?(view, "#application-status", "Interested")
+    end
+
+    test "shows the linked resume and renders the cover letter as Markdown", %{conn: conn} do
+      user = user_fixture()
+      scope = Scope.for_user(user)
+      resume = resume_fixture(scope, %{title: "Platform CV"})
+
+      {:ok, application} =
+        JobApplications.create_application(scope, %{
+          position: "Engineer",
+          company_name: "Acme",
+          resume_id: resume.id,
+          cover_letter: "## Hello\n\nI bring **experience**."
+        })
+
+      {:ok, view, _html} =
+        conn |> log_in_user(user) |> live(~p"/applications/#{application.id}")
+
+      assert has_element?(
+               view,
+               "#application-resume-link[href='/resumes/#{resume.id}']",
+               "Platform CV"
+             )
+
+      assert has_element?(view, "#application-cover-letter h2", "Hello")
+      assert has_element?(view, "#application-cover-letter strong", "experience")
     end
 
     test "shows benefits and perks when present", %{conn: conn} do
@@ -618,6 +710,44 @@ defmodule TrackMyJobExWeb.ApplicationLiveTest do
 
       refute has_element?(view, "#application-job-posting-url")
       assert has_element?(view, "#application-job-posting-url-empty")
+    end
+  end
+
+  describe "application materials editing" do
+    test "edits the linked resume and Markdown cover letter", %{conn: conn} do
+      user = user_fixture()
+      scope = Scope.for_user(user)
+      first_resume = resume_fixture(scope, %{title: "First CV"})
+      second_resume = resume_fixture(scope, %{title: "Second CV"})
+
+      {:ok, application} =
+        JobApplications.create_application(scope, %{
+          position: "Engineer",
+          company_name: "Acme",
+          resume_id: first_resume.id,
+          cover_letter: "Initial"
+        })
+
+      {:ok, view, _html} =
+        conn |> log_in_user(user) |> live(~p"/applications/#{application.id}/edit")
+
+      assert has_element?(
+               view,
+               "#job_application_resume_id option[value='#{first_resume.id}'][selected]"
+             )
+
+      view
+      |> form("#application-form",
+        job_application: %{
+          resume_id: to_string(second_resume.id),
+          cover_letter: "Updated **letter**"
+        }
+      )
+      |> render_submit()
+
+      updated = JobApplications.get_application(scope, application.id)
+      assert updated.resume_id == second_resume.id
+      assert updated.cover_letter == "Updated **letter**"
     end
   end
 

@@ -280,8 +280,8 @@ resume is an in-app link to the resume details page.
 - Print CSS controls typography, margins, page breaks, and hides application
   navigation and print controls. Documents remain readable in grayscale and do
   not rely on background colors.
-- Whether the print view includes a small application/company heading is an
-  open presentation decision.
+- The print view contains only the linked resume and optional cover letter for
+  now; it does not add an application/company heading.
 
 ### 3.7 Resumes
 
@@ -355,10 +355,10 @@ URLs with a host and render through the safe URL helper. Existing resume values
 remain independent and are not overwritten when profile defaults change.
 New resumes prefill these profile values; users may edit them per resume.
 
-Custom CSS applies only to the signed-in user's CV print view. It is size-limited
-and rejects external resource loading (including `@import` and URL-based
-resources). A reset-to-default action is available. The default print layout
-must remain readable if custom CSS is blank or invalid.
+Custom CSS applies only to the signed-in user's CV print view. It is limited to
+10,000 bytes and rejects external resource loading (including `@import`,
+`url()`, and `image-set()`). A reset-to-default action is available. The default
+print layout must remain readable if custom CSS is blank or invalid.
 
 All profile reads and writes are scoped to the signed-in user.
 

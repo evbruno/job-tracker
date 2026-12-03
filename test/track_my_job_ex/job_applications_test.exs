@@ -8,6 +8,8 @@ defmodule TrackMyJobEx.JobApplicationsTest do
   alias TrackMyJobEx.JobApplications.JobApplication
   alias TrackMyJobEx.JobApplicationsFixtures
   alias TrackMyJobEx.Repo
+  alias TrackMyJobEx.Resumes
+  alias TrackMyJobEx.ResumesFixtures
   alias TrackMyJobEx.Tags
   alias TrackMyJobEx.Tags.Tag
   alias TrackMyJobEx.TagsFixtures
@@ -342,6 +344,80 @@ defmodule TrackMyJobEx.JobApplicationsTest do
       end
 
       assert JobApplications.get_application(scope, application.id)
+    end
+  end
+
+  describe "application materials and resume links" do
+    test "stores a trimmed cover letter and allows a resume to be reused", %{scope: scope} do
+      resume = ResumesFixtures.resume_fixture(scope, %{title: "Backend CV"})
+
+      assert {:ok, first} =
+               JobApplications.create_application(scope, %{
+                 position: "Engineer",
+                 company_name: "First Co",
+                 resume_id: resume.id,
+                 cover_letter: "  **Hello**  "
+               })
+
+      assert {:ok, second} =
+               JobApplications.create_application(scope, %{
+                 position: "Engineer",
+                 company_name: "Second Co",
+                 resume_id: resume.id,
+                 cover_letter: "   "
+               })
+
+      assert first.cover_letter == "**Hello**"
+      assert first.resume_id == resume.id
+      assert second.cover_letter == nil
+      assert second.resume_id == resume.id
+      assert JobApplications.get_application(scope, first.id).resume.title == "Backend CV"
+    end
+
+    test "rejects unknown and another user's resume ids on create and update", %{scope: scope} do
+      other_scope = AccountsFixtures.user_scope_fixture()
+      other_resume = ResumesFixtures.resume_fixture(other_scope)
+      application = JobApplicationsFixtures.application_fixture(scope)
+
+      for resume_id <- [other_resume.id, other_resume.id + 100_000] do
+        changeset =
+          JobApplications.new_application_changeset(scope, %{
+            position: "Engineer",
+            company_name: "Acme",
+            resume_id: resume_id
+          })
+
+        refute changeset.valid?
+        assert {"is invalid or not owned by current user", _} = changeset.errors[:resume_id]
+
+        assert {:error, changeset} =
+                 JobApplications.update_application(scope, application, %{resume_id: resume_id})
+
+        assert {"is invalid or not owned by current user", _} = changeset.errors[:resume_id]
+      end
+
+      assert JobApplications.get_application(scope, application.id).resume_id == nil
+    end
+
+    test "deleting a resume unlinks it and preserves its application's cover letter", %{
+      scope: scope
+    } do
+      resume = ResumesFixtures.resume_fixture(scope)
+
+      {:ok, application} =
+        JobApplications.create_application(scope, %{
+          position: "Engineer",
+          company_name: "Acme",
+          resume_id: resume.id,
+          cover_letter: "Still here"
+        })
+
+      assert {:ok, _deleted} = Resumes.delete_resume(scope, resume)
+
+      application = JobApplications.get_application(scope, application.id)
+      assert application.resume_id == nil
+      assert application.resume == nil
+      assert application.cover_letter == "Still here"
     end
   end
 

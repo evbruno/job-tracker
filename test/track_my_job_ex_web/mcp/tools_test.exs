@@ -30,11 +30,21 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
       status_tool = Phantom.Router.get_tool(Router, session, "applications_change_status")
       resume_schema = Phantom.Tool.to_json(resume_tool).inputSchema
       status_schema = Phantom.Tool.to_json(status_tool).inputSchema
+      create_application_tool = Phantom.Router.get_tool(Router, session, "applications_create")
+      application_schema = Phantom.Tool.to_json(create_application_tool).inputSchema
+      update_resume_tool = Phantom.Router.get_tool(Router, session, "resumes_update")
+      update_application_tool = Phantom.Router.get_tool(Router, session, "applications_update")
+      resume_update_schema = Phantom.Tool.to_json(update_resume_tool).inputSchema
+      application_update_schema = Phantom.Tool.to_json(update_application_tool).inputSchema
 
       assert resume_schema.properties.body.description =~ "Markdown source"
       assert resume_schema.properties.body.description =~ "not HTML"
+      assert resume_update_schema.properties.body.description =~ "Markdown source"
       assert status_schema.properties.notes.description =~ "Markdown source"
       assert status_schema.properties.notes.description =~ "not HTML"
+      assert application_schema.properties.cover_letter.description =~ "Markdown source"
+      assert application_schema.properties.cover_letter.description =~ "not HTML"
+      assert application_update_schema.properties.cover_letter.description =~ "Markdown source"
     end
 
     test "create returns the application with the default status", %{
@@ -47,6 +57,7 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
           "recruiter_name" => "Jane",
           "fit" => "moderate",
           "position_type" => "agency",
+          "cover_letter" => "## Hello\n\n**Markdown**",
           "description" => "Build things",
           "job_posting_url" => "https://example.com/jobs/1",
           "tag_ids" => [],
@@ -61,6 +72,7 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
       assert application["recruiter_name"] == "Jane"
       assert application["fit"] == "moderate"
       assert application["position_type"] == "agency"
+      assert application["cover_letter"] == "## Hello\n\n**Markdown**"
 
       assert application["application_url"] ==
                String.trim_trailing(TrackMyJobExWeb.Endpoint.url(), "/") <>
@@ -87,6 +99,7 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
           "position" => "Staff Engineer",
           "fit" => "good",
           "position_type" => "contract",
+          "cover_letter" => "**Updated** letter",
           "tag_ids" => [tag.id]
         })
 
@@ -95,6 +108,7 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
       assert updated["position"] == "Staff Engineer"
       assert updated["fit"] == "good"
       assert updated["position_type"] == "contract"
+      assert updated["cover_letter"] == "**Updated** letter"
       assert Enum.map(updated["tags"], & &1["id"]) == [tag.id]
 
       # get

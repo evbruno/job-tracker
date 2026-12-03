@@ -122,7 +122,9 @@ defmodule TrackMyJobExWeb.Router do
       live "/applications", ApplicationLive.Index, :index
       live "/applications/new", ApplicationLive.New, :new
       live "/applications/:id/edit", ApplicationLive.Edit, :edit
+      live "/applications/:id/print", ApplicationLive.Print, :print
       live "/applications/:id", ApplicationLive.Show, :show
+      live "/user-config", UserConfigLive, :edit
       live "/resumes", ResumeLive.Index, :index
       live "/resumes/new", ResumeLive.New, :new
       live "/resumes/:id/edit", ResumeLive.Edit, :edit

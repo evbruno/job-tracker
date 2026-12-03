@@ -35,11 +35,13 @@ defmodule TrackMyJobExWeb.Layouts do
     default: nil,
     doc: "the navigation section to highlight: :dashboard, :applications, :resumes, :tags, or nil"
 
+  attr :print, :boolean, default: false
+
   slot :inner_block, required: true
 
   def app(assigns) do
     ~H"""
-    <div class="flex min-h-screen flex-col bg-canvas">
+    <div class={["flex min-h-screen flex-col bg-canvas", @print && "print-layout"]}>
       <header class="sticky top-0 z-40 border-b border-rule bg-surface/95 shadow-sm backdrop-blur">
         <div class="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-7 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
           <.link
@@ -103,6 +105,16 @@ defmodule TrackMyJobExWeb.Layouts do
                   aria-current={@active == :mcp_tokens && "page"}
                 >
                   <.icon name="hero-key" class="size-4" /> MCP
+                </.link>
+              </li>
+              <li>
+                <.link
+                  navigate={~p"/user-config"}
+                  id="nav-user-config"
+                  class={["inline-flex items-center gap-1.5", nav_link(@active == :user_config)]}
+                  aria-current={@active == :user_config && "page"}
+                >
+                  <.icon name="hero-cog-6-tooth" class="size-4" /> User Config
                 </.link>
               </li>
               <li :if={@current_scope.user.is_admin}>

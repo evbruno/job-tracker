@@ -1,0 +1,92 @@
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  active={:applications}
+  print={true}
+>
+  <div class="print-controls mb-4 flex items-center justify-between">
+    <.link
+      navigate={~p"/applications/#{@application.id}"}
+      class="text-sm text-brand hover:underline"
+    >
+      Back to application
+    </.link>
+    <button
+      type="button"
+      id="print-documents"
+      phx-hook=".Print"
+      phx-click="print"
+      class="btn btn-primary btn-sm"
+    >
+      Print / Save as PDF
+    </button>
+  </div>
+
+  <article id="print-resume" class="print-document">
+    <header class="mb-5 border-b border-rule pb-4">
+      <h1 id="print-resume-title" class="text-2xl font-semibold text-ink">
+        {@application.resume.title}
+      </h1>
+      <p :if={@application.resume.full_name} class="mt-1 text-lg font-medium text-ink">
+        {@application.resume.full_name}
+      </p>
+      <p :if={@application.resume.headline} class="mt-0.5 text-sm text-ink-muted">
+        {@application.resume.headline}
+      </p>
+      <p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink-muted">
+        <span>{@application.resume.email}</span>
+        <span :if={@application.resume.phone}>{@application.resume.phone}</span>
+        <span :if={@application.resume.location}>{@application.resume.location}</span>
+      </p>
+      <div class="mt-1 flex flex-wrap gap-x-3 text-sm">
+        <a
+          :if={url = TrackMyJobExWeb.Formatters.safe_http_url(@application.resume.linkedin_url)}
+          href={url}
+          class="break-all text-ink underline"
+        >
+          LinkedIn
+        </a>
+        <a
+          :if={url = TrackMyJobExWeb.Formatters.safe_http_url(@application.resume.github_url)}
+          href={url}
+          class="break-all text-ink underline"
+        >
+          GitHub
+        </a>
+        <a
+          :if={url = TrackMyJobExWeb.Formatters.safe_http_url(@application.resume.portfolio_url)}
+          href={url}
+          class="break-all text-ink underline"
+        >
+          Portfolio
+        </a>
+      </div>
+    </header>
+    <div id="print-resume-body" class="markdown-content break-words text-sm text-ink">
+      {TrackMyJobExWeb.Markdown.render(@application.resume.body)}
+    </div>
+  </article>
+
+  <article
+    :if={@application.cover_letter}
+    id="print-cover-letter"
+    class="print-document print-cover-letter"
+  >
+    <h1 class="mb-4 text-xl font-semibold text-ink">Cover Letter</h1>
+    <div class="markdown-content break-words text-sm text-ink">
+      {TrackMyJobExWeb.Markdown.render(@application.cover_letter)}
+    </div>
+  </article>
+
+  <style :if={@custom_css} id="custom-print-css">
+    <%= Phoenix.HTML.raw(@custom_css) %>
+  </style>
+
+  <script :type={Phoenix.LiveView.ColocatedHook} name=".Print">
+    export default {
+      mounted() {
+        this.handleEvent("print_documents", () => window.print())
+      }
+    }
+  </script>
+</Layouts.app>

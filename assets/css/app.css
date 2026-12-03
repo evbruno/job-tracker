@@ -278,6 +278,61 @@
   }
 }
 
+@media print {
+  @page {
+    margin: 0.65in;
+  }
+
+  .print-layout {
+    min-height: 0;
+    background: #fff;
+  }
+
+  .print-layout > header,
+  .print-layout > footer,
+  .print-layout #timezone-detector,
+  .print-layout #flash-group,
+  .print-controls {
+    display: none !important;
+  }
+
+  .print-layout > main {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .print-document {
+    color: #000;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  .print-document h1,
+  .print-document h2,
+  .print-document h3,
+  .print-document h4 {
+    color: #000;
+    break-after: avoid;
+  }
+
+  .print-document a {
+    color: #000;
+    text-decoration: underline;
+  }
+
+  .print-document :is(p, li, blockquote) {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .print-cover-letter {
+    break-before: page;
+  }
+}
+
 /* iOS Safari zooms the page when a form control uses text smaller than 16px.
    Keep controls readable on phones without restricting user zoom globally. */
 @media (max-width: 639px) {

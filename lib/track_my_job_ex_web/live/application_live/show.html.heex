@@ -78,6 +78,14 @@
       >
         Edit application
       </.link>
+      <.link
+        :if={@application.resume}
+        navigate={~p"/applications/#{@application.id}/print"}
+        id="print-application-materials"
+        class="btn btn-ghost btn-sm"
+      >
+        Print materials
+      </.link>
       <button
         type="button"
         id="delete-application"
@@ -155,6 +163,49 @@
               </button>
             </div>
           </.form>
+        </div>
+      </section>
+
+      <section class="rounded border border-rule bg-surface">
+        <h2 class="border-b border-rule px-4 py-3 text-sm font-semibold text-ink">
+          Application materials
+        </h2>
+        <div class="space-y-4 px-4 py-4">
+          <div>
+            <h3 class="text-xs font-semibold text-ink-muted">Linked resume</h3>
+            <.link
+              :if={@application.resume}
+              navigate={~p"/resumes/#{@application.resume.id}"}
+              id="application-resume-link"
+              class="mt-1 inline-block text-sm text-brand hover:underline"
+            >
+              {@application.resume.title}
+            </.link>
+            <p
+              :if={is_nil(@application.resume)}
+              id="application-resume-empty"
+              class="mt-1 text-sm text-ink-muted"
+            >
+              No resume linked.
+            </p>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold text-ink-muted">Cover letter</h3>
+            <div
+              :if={@application.cover_letter}
+              id="application-cover-letter"
+              class="markdown-content mt-1 max-w-prose break-words text-sm text-ink"
+            >
+              {TrackMyJobExWeb.Markdown.render(@application.cover_letter)}
+            </div>
+            <p
+              :if={is_nil(@application.cover_letter)}
+              id="application-cover-letter-empty"
+              class="mt-1 text-sm text-ink-muted"
+            >
+              No cover letter.
+            </p>
+          </div>
         </div>
       </section>
 

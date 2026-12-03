@@ -22,6 +22,7 @@ defmodule TrackMyJobEx.JobApplications do
   alias TrackMyJobEx.JobApplications.Status
   alias TrackMyJobEx.JobApplications.StatusChange
   alias TrackMyJobEx.Repo
+  alias TrackMyJobEx.Resumes.Resume
   alias TrackMyJobEx.Tags
   alias TrackMyJobEx.Tags.Tag
 
@@ -96,7 +97,7 @@ defmodule TrackMyJobEx.JobApplications do
     from(application in JobApplication,
       where: application.user_id == ^scope.user.id,
       order_by: [desc: application.inserted_at, desc: application.id],
-      preload: [:status, :tags]
+      preload: [:status, :tags, :resume]
     )
     |> Repo.all()
   end
@@ -141,7 +142,7 @@ defmodule TrackMyJobEx.JobApplications do
       |> order_by_sort(filters.sort, filters.direction)
       |> limit(@page_size)
       |> offset(^offset)
-      |> preload([:status, :tags])
+      |> preload([:status, :tags, :resume])
       |> Repo.all()
 
     %{
@@ -225,7 +226,7 @@ defmodule TrackMyJobEx.JobApplications do
         Repo.one(
           from(application in JobApplication,
             where: application.id == ^id and application.user_id == ^scope.user.id,
-            preload: [:status, :tags]
+            preload: [:status, :tags, :resume]
           )
         )
 
@@ -253,6 +254,7 @@ defmodule TrackMyJobEx.JobApplications do
   def new_application_changeset(%Scope{} = scope, attrs \\ %{}) when is_map(attrs) do
     %JobApplication{user_id: scope.user.id, status_id: default_status().id}
     |> JobApplication.changeset(attrs)
+    |> validate_resume_ownership(scope)
   end
 
   @doc """
@@ -292,7 +294,7 @@ defmodule TrackMyJobEx.JobApplications do
     |> Repo.transaction()
     |> case do
       {:ok, %{application: application}} ->
-        {:ok, Repo.preload(application, :tags, force: true)}
+        {:ok, Repo.preload(application, [:tags, :resume], force: true)}
 
       {:error, :application, error, _changes} ->
         {:error, error}
@@ -312,6 +314,7 @@ defmodule TrackMyJobEx.JobApplications do
     scope
     |> fetch_application!(application_or_id)
     |> JobApplication.changeset(attrs)
+    |> validate_resume_ownership(scope)
   end
 
   @doc """
@@ -329,13 +332,13 @@ defmodule TrackMyJobEx.JobApplications do
         new_tag_names \\ []
       ) do
     application = fetch_application!(scope, application_or_id)
-    changeset = JobApplication.changeset(application, attrs)
+    changeset = change_application(scope, application, attrs)
 
     Repo.transaction(fn ->
       with {:ok, application} <- Repo.update(changeset),
            {:ok, tags} <- resolve_tags(scope, tag_ids, new_tag_names),
            :ok <- sync_tag_links(application, tags) do
-        Repo.preload(application, :tags, force: true)
+        Repo.preload(application, [:tags, :resume], force: true)
       else
         {:error, %Ecto.Changeset{} = error} ->
           Repo.rollback({:application_error, error})
@@ -367,6 +370,7 @@ defmodule TrackMyJobEx.JobApplications do
     scope
     |> fetch_application!(application_or_id)
     |> JobApplication.changeset(attrs)
+    |> validate_resume_ownership(scope)
     |> Repo.update()
   end
 
@@ -540,6 +544,28 @@ defmodule TrackMyJobEx.JobApplications do
   end
 
   ## Helpers
+
+  defp validate_resume_ownership(changeset, %Scope{} = scope) do
+    case Ecto.Changeset.get_field(changeset, :resume_id) do
+      nil ->
+        changeset
+
+      resume_id ->
+        if Repo.exists?(
+             from(resume in Resume,
+               where: resume.id == ^resume_id and resume.user_id == ^scope.user.id
+             )
+           ) do
+          changeset
+        else
+          Ecto.Changeset.add_error(
+            changeset,
+            :resume_id,
+            "is invalid or not owned by current user"
+          )
+        end
+    end
+  end
 
   defp insert_application_with_initial_history(changeset) do
     Ecto.Multi.new()

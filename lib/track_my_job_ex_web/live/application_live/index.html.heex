@@ -294,6 +294,17 @@
       </.link>
 
       <div class="flex shrink-0 items-center pr-2">
+        <.link
+          :if={application.resume}
+          navigate={~p"/resumes/#{application.resume.id}"}
+          id={"applications-#{application.id}-resume-link"}
+          aria-label={"View linked resume #{application.resume.title}"}
+          title={"Linked resume: #{application.resume.title}"}
+          class="inline-flex items-center rounded p-1.5 text-brand hover:bg-brand-soft"
+        >
+          <.icon name="hero-document-text" class="size-4" />
+          <span class="sr-only">{application.resume.title}</span>
+        </.link>
         <button
           type="button"
           id={"delete-application-#{application.id}"}

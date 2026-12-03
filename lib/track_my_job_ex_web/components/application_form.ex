@@ -11,6 +11,7 @@ defmodule TrackMyJobExWeb.ApplicationForm do
   attr :company_suggestions, :list, default: []
   attr :recruiter_suggestions, :list, default: []
   attr :tags, :list, default: []
+  attr :resumes, :list, default: []
   attr :selected_tag_ids, :list, default: []
   attr :new_tags, :string, default: ""
   attr :tag_errors, :list, default: []
@@ -135,6 +136,31 @@ defmodule TrackMyJobExWeb.ApplicationForm do
               label="Benefits & perks"
               rows="3"
               placeholder="e.g. 25 days PTO, laptop provided"
+            />
+          </div>
+        </section>
+
+        <section class="rounded border border-rule bg-surface">
+          <div class="border-b border-rule px-4 py-3">
+            <h2 class="text-sm font-semibold text-ink">Application materials</h2>
+            <p class="mt-0.5 text-xs text-ink-muted">
+              Optionally link one of your resumes and add a Markdown cover letter.
+            </p>
+          </div>
+          <div class="grid gap-4 px-4 py-4">
+            <.input
+              field={@form[:resume_id]}
+              type="select"
+              label="Linked resume"
+              prompt="No resume linked"
+              options={Enum.map(@resumes, &{&1.title, &1.id})}
+            />
+            <.input
+              field={@form[:cover_letter]}
+              type="textarea"
+              label="Cover letter (Markdown)"
+              rows="8"
+              placeholder="Write your application-specific cover letter..."
             />
           </div>
         </section>

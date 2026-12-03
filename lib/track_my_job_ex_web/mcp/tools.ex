@@ -19,7 +19,7 @@ defmodule TrackMyJobExWeb.MCP.Tools do
   alias TrackMyJobEx.Tags
   alias TrackMyJobExWeb.MCP.Serializer
 
-  @application_fields ~w[position company_name recruiter_name description benefits job_posting_url budget_min budget_max start_date fit position_type]
+  @application_fields ~w[position company_name recruiter_name description benefits cover_letter job_posting_url budget_min budget_max start_date fit position_type]
 
   @resume_fields ~w[title body email full_name headline phone location linkedin_url github_url portfolio_url]
 
@@ -27,7 +27,10 @@ defmodule TrackMyJobExWeb.MCP.Tools do
 
   ## Applications
 
-  @doc "Lists the caller's applications with search, filters, sorting, and pagination."
+  @doc """
+  Lists the caller's applications with search, filters, sorting, and pagination.
+  Cover letters are returned as Markdown source, not rendered HTML.
+  """
   def applications_list(params, session) do
     page =
       JobApplications.list_applications_filtered(
@@ -38,14 +41,20 @@ defmodule TrackMyJobExWeb.MCP.Tools do
     reply(text(Serializer.application_page(page)), session)
   end
 
-  @doc "Returns one application owned by the caller."
+  @doc """
+  Returns one application owned by the caller. Any cover letter is Markdown
+  source, not rendered HTML.
+  """
   def applications_get(%{"id" => id}, session) do
     with_application(session, id, fn application ->
       reply(text(%{"application" => Serializer.application(application)}), session)
     end)
   end
 
-  @doc "Creates an application owned by the caller."
+  @doc """
+  Creates an application owned by the caller. `cover_letter` is Markdown source,
+  not HTML.
+  """
   def applications_create(params, session) do
     attrs = Map.take(params, @application_fields)
 
@@ -63,7 +72,10 @@ defmodule TrackMyJobExWeb.MCP.Tools do
     end
   end
 
-  @doc "Updates an application owned by the caller."
+  @doc """
+  Updates an application owned by the caller. `cover_letter` is Markdown source,
+  not HTML.
+  """
   def applications_update(%{"id" => id} = params, session) do
     with_application(session, id, fn application ->
       attrs = Map.take(params, @application_fields)
@@ -149,7 +161,10 @@ defmodule TrackMyJobExWeb.MCP.Tools do
     end
   end
 
-  @doc "Lists the status history of an application owned by the caller."
+  @doc """
+  Lists the status history of an application owned by the caller. History notes
+  are returned as Markdown source, not rendered HTML.
+  """
   def applications_status_history(%{"id" => id}, session) do
     with_application(session, id, fn _application ->
       history =
@@ -162,7 +177,10 @@ defmodule TrackMyJobExWeb.MCP.Tools do
 
   ## Resumes
 
-  @doc "Lists the caller's resumes, most recently updated first."
+  @doc """
+  Lists the caller's resumes, most recently updated first. Resume bodies are
+  returned as Markdown source, not rendered HTML.
+  """
   def resumes_list(_params, session) do
     resumes =
       Resumes.list_resumes(scope(session))
@@ -171,14 +189,19 @@ defmodule TrackMyJobExWeb.MCP.Tools do
     reply(text(%{"resumes" => resumes}), session)
   end
 
-  @doc "Returns one resume owned by the caller."
+  @doc """
+  Returns one resume owned by the caller. Its body is Markdown source, not
+  rendered HTML.
+  """
   def resumes_get(%{"id" => id}, session) do
     with_resume(session, id, fn resume ->
       reply(text(%{"resume" => Serializer.resume(resume)}), session)
     end)
   end
 
-  @doc "Creates a resume owned by the caller."
+  @doc """
+  Creates a resume owned by the caller. `body` is Markdown source, not HTML.
+  """
   def resumes_create(params, session) do
     attrs = Map.take(params, @resume_fields)
 
@@ -196,7 +219,9 @@ defmodule TrackMyJobExWeb.MCP.Tools do
     end
   end
 
-  @doc "Updates a resume owned by the caller."
+  @doc """
+  Updates a resume owned by the caller. `body` is Markdown source, not HTML.
+  """
   def resumes_update(%{"id" => id} = params, session) do
     with_resume(session, id, fn resume ->
       attrs = Map.take(params, @resume_fields)

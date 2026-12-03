@@ -8,13 +8,12 @@ Update it before ending every session.
 ## Current State
 
 - **Current phase:** Phase 27 — CV Markdown, Application Materials, and User Config.
-- **Current task group:** Phase 27.1 — Markdown rendering (in progress).
-- **Next task:** Continue with Phase 27.2 application materials, then finish
-  cover-letter Markdown rendering and MCP documentation.
+- **Current task group:** Phase 27 — implementation complete; final merge/review.
+- **Next task:** Review the final diff and integrate with `main` as requested.
 - **Overall status:** Phases 1–26 complete; Phase 27 implementation underway.
-- **Verification:** Phase 27 focused tests pass (101 tests); `mix precommit`
-  passes (405 tests).
-- **Last commit:** Phase 26: Add test coverage reporting.
+- **Verification:** Phase 27 focused tests pass (206 tests); full `mix precommit`
+  passes (427 tests).
+- **Last commit:** `eb8f12a` — Phase 27.1: Render sanitized Markdown.
 
 Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
 per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
@@ -253,8 +252,6 @@ slash-safe.
 
 ## Blockers and Open Questions
 
-- Phase 27: decide whether the print view includes an application/company
-  heading above the CV and cover letter.
 
 Operator-only blockers (no code blocker):
 
@@ -277,18 +274,15 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 ## Next Actions
 
-1. Continue Phase 27.2 application materials.
-2. Finish 27.1 cover-letter rendering and MCP Markdown documentation once the
-   field exists.
-3. Resolve the print-heading choice before implementing the print view.
-4. Operator: provision DNS/TLS, the persistent volume, and production secrets.
-5. Operator: connect monitoring/log aggregation and schedule encrypted off-site
+1. Complete final review and integrate the Phase 27 branch with `main`.
+2. Operator: provision DNS/TLS, the persistent volume, and production secrets.
+3. Operator: connect monitoring/log aggregation and schedule encrypted off-site
    backups; run a restore drill.
-6. On the real host, run `bin/migrate`, verify `/health` returns `200`, and
+4. On the real host, run `bin/migrate`, verify `/health` returns `200`, and
    confirm the HTTPS redirect, HSTS, and `Secure` cookies through the proxy.
-7. Deploy and keep one application instance per SQLite database file. Do not
+5. Deploy and keep one application instance per SQLite database file. Do not
    scale horizontally against a shared volume.
-8. Re-run `mix precommit` after any change. Do not release until the operator
+6. Re-run `mix precommit` after any change. Do not release until the operator
    checklist in `docs/DEPLOYMENT.md` is complete.
 
 ---
@@ -296,6 +290,19 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-03
+
+- **Done:** Completed Phase 27: sanitized Markdown rendering for resumes,
+  cover letters, and status notes; reusable scoped application/resume links;
+  User Config defaults and safe custom print CSS; and an authenticated
+  browser-print view containing documents only. Added MCP Markdown field descriptions
+  and context, LiveView, print, and isolation coverage.
+- **Verification:** `mix assets.build` and `mix precommit` pass; 427 tests pass.
+- **Assumptions:** Custom CSS is limited to 10,000 bytes and rejects external
+  resource patterns. The print view omits the application/company heading.
+- **Blockers:** None identified.
+- **Next:** Review and merge the feature branch with `main` as requested.
 
 ### 2026-12-03
 
@@ -308,11 +315,10 @@ Add one entry per session, newest first, in this format:
 - **Assumptions:** The current Phantom MCP field DSL does not support
   `contentMediaType`; descriptions are used as the compatibility signal.
   Earmark was avoided because the available version reports a stored-XSS
-  advisory. Cover-letter rendering/schema docs follow once that field is added
-  in 27.2.
-- **Blockers:** Print-view heading choice remains open.
-- **Next:** Implement 27.2 application materials, then complete the dependent
-  cover-letter Markdown work.
+  advisory.
+- **Decision:** The print view contains only the documents, without an
+  application/company heading.
+- **Next:** Continue with the application materials implementation.
 
 ### 2026-12-03
 

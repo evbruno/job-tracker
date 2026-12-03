@@ -15,11 +15,13 @@ defmodule TrackMyJobEx.Resumes do
   import Ecto.Query, warn: false
 
   alias TrackMyJobEx.Accounts.Scope
+  alias TrackMyJobEx.Accounts.UserConfig, as: UserConfigSchema
   alias TrackMyJobEx.Repo
   alias TrackMyJobEx.Resumes.Resume
   alias TrackMyJobEx.Resumes.ResumeTag
   alias TrackMyJobEx.Tags
   alias TrackMyJobEx.Tags.Tag
+  alias TrackMyJobEx.UserConfig
 
   ## Resumes
 
@@ -74,7 +76,7 @@ defmodule TrackMyJobEx.Resumes do
   """
   def new_resume_changeset(%Scope{} = scope, attrs \\ %{}) when is_map(attrs) do
     %Resume{user_id: scope.user.id, email: scope.user.email}
-    |> Resume.changeset(attrs)
+    |> Resume.changeset(prefill_profile_defaults(scope, attrs))
   end
 
   @doc """
@@ -217,6 +219,28 @@ defmodule TrackMyJobEx.Resumes do
   end
 
   ## Helpers
+
+  defp prefill_profile_defaults(scope, attrs) do
+    defaults =
+      scope
+      |> UserConfig.get_user_config()
+      |> Map.take(UserConfigSchema.profile_fields())
+
+    atom_keys? = Enum.any?(Map.keys(attrs), &is_atom/1) or map_size(attrs) == 0
+
+    Enum.reduce(defaults, attrs, &put_profile_default(&1, &2, atom_keys?))
+  end
+
+  defp put_profile_default({field, value}, attrs, atom_keys?) do
+    string_key = Atom.to_string(field)
+
+    if Map.has_key?(attrs, field) or Map.has_key?(attrs, string_key) do
+      attrs
+    else
+      key = if atom_keys?, do: field, else: string_key
+      Map.put(attrs, key, value)
+    end
+  end
 
   defp fetch_resume!(%Scope{} = scope, %Resume{id: id}), do: get_resume!(scope, id)
   defp fetch_resume!(%Scope{} = scope, id), do: get_resume!(scope, id)

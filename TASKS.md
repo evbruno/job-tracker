@@ -8,7 +8,7 @@
 
 **Current milestone:** Phase 27 — CV Markdown, Application Materials, and User Config.
 
-**Current task group:** Phase 27.1 — Markdown rendering (in progress).
+**Current task group:** Phase 27.5 — Tests and documentation (in progress).
 
 ---
 
@@ -21,11 +21,11 @@ of scope.
 ### 27.1 Markdown rendering
 
 - [x] Select and add a Markdown parser; justify the dependency.
-- [ ] Render resume bodies, application cover letters, and status-change notes
+- [x] Render resume bodies, application cover letters, and status-change notes
   as Markdown.
 - [x] Sanitize generated HTML; do not trust raw user HTML.
 - [x] Keep existing plain-text resume bodies readable without conversion.
-- [ ] Update MCP tool schemas and field descriptions for resume bodies,
+- [x] Update MCP tool schemas and field descriptions for resume bodies,
   application cover letters, and status-change notes: mark Markdown strings
   with `contentMediaType: "text/markdown"` where supported; explicitly describe
   them as Markdown source, not HTML. Treat descriptions as the reliable signal
@@ -35,55 +35,54 @@ of scope.
 **Progress:** MDEx 0.15 is used for CommonMark rendering and its built-in
 Ammonia-backed sanitizer. It was selected instead of Earmark because the
 available Earmark release reported a stored-XSS security advisory. Resume bodies
-and status-change notes render as sanitized Markdown; existing plain-text resume
-bodies remain legible. MCP resume-body and status-note descriptions identify
-Markdown source and responses continue returning stored source. The current
-Phantom MCP field DSL does not expose `contentMediaType`, so descriptions are
-the available signal. Cover-letter rendering and schema documentation follow
-when the application field is implemented in 27.2.
+status-change notes, and application cover letters render as sanitized Markdown;
+existing plain-text resume bodies remain legible. MCP descriptions identify all
+three fields as Markdown source, and responses continue returning stored source.
+The current Phantom MCP field DSL does not expose `contentMediaType`, so
+descriptions are the available compatibility signal.
 
 ### 27.2 Application materials
 
-- [ ] Add an optional Markdown cover-letter field to applications.
-- [ ] Allow each application to link to at most one current-user resume; permit
+- [x] Add an optional Markdown cover-letter field to applications.
+- [x] Allow each application to link to at most one current-user resume; permit
   one resume to be reused by multiple applications.
-- [ ] Validate resume ownership in scoped context functions; reject cross-user
+- [x] Validate resume ownership in scoped context functions; reject cross-user
   or unknown resume IDs.
-- [ ] Add resume selection to application create/edit, and show a resume link on
+- [x] Add resume selection to application create/edit, and show a resume link on
   application details and in the application list.
-- [ ] When a resume is deleted, remove its application link without deleting the
+- [x] When a resume is deleted, remove its application link without deleting the
   application or cover letter.
 
 ### 27.3 User Config
 
-- [ ] Add a scoped user profile configuration page and persistence for optional
+- [x] Add a scoped user profile configuration page and persistence for optional
   full name, headline, phone, location, LinkedIn URL, GitHub URL, and portfolio
   URL defaults.
-- [ ] Validate profile URLs as absolute HTTP(S) URLs with a host.
-- [ ] Prefill new resumes from profile defaults; do not alter existing resumes
+- [x] Validate profile URLs as absolute HTTP(S) URLs with a host.
+- [x] Prefill new resumes from profile defaults; do not alter existing resumes
   when profile defaults change.
-- [ ] Let the user save or reset custom CV print CSS. Restrict its size and
+- [x] Let the user save or reset custom CV print CSS. Restrict its size and
   prevent external resource loading; blank or invalid CSS must leave the default
   print design usable.
 
 ### 27.4 Application print view
 
-- [ ] Add an authenticated print-friendly application materials page containing
+- [x] Add an authenticated print-friendly application materials page containing
   the linked resume and optional cover letter.
-- [ ] Add print CSS for page margins, typography, page breaks, and hiding app
+- [x] Add print CSS for page margins, typography, page breaks, and hiding app
   navigation/actions.
-- [ ] Provide a Print / Save as PDF action using the browser; do not add a
+- [x] Provide a Print / Save as PDF action using the browser; do not add a
   server-side PDF renderer or persist generated PDFs.
-- [ ] Keep output legible in grayscale and test custom CSS application.
+- [x] Keep output legible in grayscale and test custom CSS application.
 
 ### 27.5 Tests and documentation
 
-- [ ] Add migration/context, Markdown safety (including status notes),
+- [x] Add migration/context, Markdown safety (including status notes),
   form, list/detail, print-view, profile-default, and cross-user isolation
   coverage.
-- [ ] Update `PRODUCT.md`, `TASKS.md`, and `SESSION.md` as implementation
+- [x] Update `PRODUCT.md`, `TASKS.md`, and `SESSION.md` as implementation
   progresses.
-- [ ] Run `mix precommit`.
+- [x] Run `mix precommit`.
 
 **Acceptance criteria:**
 
@@ -109,8 +108,19 @@ Profile values prefill only new resumes. Application materials use browser
 print-to-PDF. MCP changes are limited to documenting Markdown input/output for
 the affected fields; no unrelated MCP tool additions or behavior changes.
 
-**Open presentation decision:** Whether the print view includes a small
-application/company heading above the CV and cover letter.
+**Presentation decision:** The print view contains only the documents for now;
+there is no application/company heading.
+
+**Completion notes:** Application cover letters are optional Markdown; each
+application can link to one owner-validated resume, and resumes can be reused.
+Resume deletion nullifies the link while preserving the application and cover
+letter. User Config is owner-scoped, validates profile URLs, and prefills only
+new resumes. Custom print CSS is limited to 10,000 bytes and rejects external
+resource loading. The authenticated print view contains only the resume and
+optional cover letter and invokes the browser's Print / Save as PDF flow.
+MCP field descriptions identify Markdown source and clarify that content is not
+rendered HTML. `mix precommit` passes with
+427 tests.
 
 ---
 

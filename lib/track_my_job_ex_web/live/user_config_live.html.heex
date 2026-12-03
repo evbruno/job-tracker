@@ -1,0 +1,75 @@
+<Layouts.app flash={@flash} current_scope={@current_scope} active={:user_config}>
+  <.header>
+    User Config
+    <:subtitle>Defaults for new resumes and optional CV print styling.</:subtitle>
+  </.header>
+
+  <.form for={@form} id="user-config-form" phx-change="validate" phx-submit="save" class="mt-4">
+    <div class="flex flex-col gap-4">
+      <section class="rounded border border-rule bg-surface">
+        <div class="border-b border-rule px-4 py-3">
+          <h2 class="text-sm font-semibold text-ink">Resume defaults</h2>
+          <p class="mt-0.5 text-xs text-ink-muted">
+            These values prefill new resumes only. Editing them never changes existing resumes.
+          </p>
+        </div>
+        <div class="grid gap-4 px-4 py-4 sm:grid-cols-2">
+          <.input field={@form[:full_name]} type="text" label="Full name" maxlength="255" />
+          <.input field={@form[:headline]} type="text" label="Headline" maxlength="255" />
+          <.input field={@form[:phone]} type="text" label="Phone" maxlength="50" />
+          <.input field={@form[:location]} type="text" label="Location" maxlength="255" />
+          <.input
+            field={@form[:linkedin_url]}
+            type="url"
+            label="LinkedIn URL"
+            placeholder="https://www.linkedin.com/in/..."
+          />
+          <.input
+            field={@form[:github_url]}
+            type="url"
+            label="GitHub URL"
+            placeholder="https://github.com/..."
+          />
+          <.input
+            field={@form[:portfolio_url]}
+            type="url"
+            label="Portfolio URL"
+            placeholder="https://example.com"
+          />
+        </div>
+      </section>
+
+      <section class="rounded border border-rule bg-surface">
+        <div class="border-b border-rule px-4 py-3">
+          <h2 class="text-sm font-semibold text-ink">CV print CSS</h2>
+          <p class="mt-0.5 text-xs text-ink-muted">
+            Optional, up to {TrackMyJobEx.Accounts.UserConfig.max_css_bytes()} bytes. External resources are not
+            allowed.
+          </p>
+        </div>
+        <div class="px-4 py-4">
+          <.input
+            field={@form[:custom_css]}
+            type="textarea"
+            label="Custom CSS"
+            rows="10"
+            spellcheck="false"
+            placeholder="/* Optional print-only CSS */"
+          />
+          <button
+            type="button"
+            id="reset-custom-css"
+            phx-click="reset_css"
+            class="btn btn-ghost btn-sm mt-2"
+          >
+            Reset custom CSS
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <div class="mt-4 flex items-center gap-2">
+      <button type="submit" id="user-config-save" class="btn btn-primary btn-sm">Save User Config</button>
+    </div>
+  </.form>
+</Layouts.app>

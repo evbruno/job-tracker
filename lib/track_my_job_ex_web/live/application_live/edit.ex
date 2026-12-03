@@ -9,6 +9,7 @@ defmodule TrackMyJobExWeb.ApplicationLive.Edit do
   use TrackMyJobExWeb, :live_view
 
   alias TrackMyJobEx.JobApplications
+  alias TrackMyJobEx.Resumes
   alias TrackMyJobEx.Tags
   alias TrackMyJobExWeb.ApplicationForm
 
@@ -40,6 +41,7 @@ defmodule TrackMyJobExWeb.ApplicationLive.Edit do
          |> assign(:company_suggestions, JobApplications.list_company_suggestions(scope))
          |> assign(:recruiter_suggestions, JobApplications.list_recruiter_suggestions(scope))
          |> assign(:tags, Tags.list_tags(scope))
+         |> assign(:resumes, Resumes.list_resumes(scope))
          |> assign(:selected_tag_ids, selected_tag_ids)
          |> assign(:new_tags, "")
          |> assign(:tag_errors, [])}
