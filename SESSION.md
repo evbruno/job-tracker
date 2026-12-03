@@ -7,52 +7,39 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 27 — CV Markdown, Application Materials, and User Config.
-- **Current task group:** Phase 27 — implementation complete; integration pending.
-- **Next task:** Confirm how to integrate the SQLite feature with PostgreSQL `main`.
-- **Overall status:** Phases 1–27 complete on this feature branch.
-- **Verification:** Phase 27 focused tests pass (206 tests); full `mix precommit`
-  passes (427 tests).
-- **Last commit:** `0e867a7` — Phase 27: Add application CV materials and User Config.
-
-Coverage tooling is available through `mix coverage` (ExCoveralls), which prints
-per-file and total percentages and writes `cover/excoveralls.html`. CI uploads
-coverage to Coveralls for the README percentage badge; the repository must be
-enabled on Coveralls for the badge to populate. Coverage is informational and
-has no minimum threshold.
-
-Phase 16 shifts the interface palette to evergreen and amber, updates all
-default Heroicons to solid 24px, and keeps explicit outline/mini variants
-available. Shared pages, login, and standalone OAuth consent use matching
-tokens. Product behavior, status colors, and the official supplied logo remain
-unchanged.
-
-`design-system/job-tracker/MASTER.md` records the v2 decisions. `README.md`
-embeds a fresh capture from the current v2 app rendered on port 4001. Browser
-proof covered login and applications on desktop and the application list at
-375px with no page-level horizontal overflow. `mix precommit` passes with 354
-tests; Credo strict reports no issues.
-
-The MCP lane's Phase 16 derives the development OAuth issuer from `PORT`
-(default `4000`), overridable with `MCP_OAUTH_ISSUER_URL`; the resource URL
-defaults to that issuer's `/mcp`. OAuth metadata endpoint construction is
-slash-safe.
+- **Current phase:** Phase 28 — CV Markdown, Application Materials, and User Config.
+- **Current task group:** Phase 28 PostgreSQL port verified; attempting integration.
+- **Next task:** Try merging the verified feature branch into `main`.
+- **Overall status:** Phases 1–28 complete on this branch.
+- **Verification:** PostgreSQL migrations and full `mix precommit` pass (429 tests).
+- **Branch commits:** Phase 28 implementation `0e867a7`; PostgreSQL merge pending commit.
 
 ## Assumptions Made
 
-- 2026-12-03 — Phase 27 plan: resume bodies and application cover letters remain
-  strings, interpreted as Markdown for display/printing; status-change notes
-  also render as Markdown. Markdown-generated HTML must be sanitized. Each
-  application links to at most one resume, while a
-  resume can be reused; deleting a resume unlinks it without deleting the
-  application or its cover letter. User Config profile values prefill new
-  resumes only. Application materials use browser Print / Save as PDF, not
-  server-side PDF generation. Custom print CSS is user-scoped, size-limited,
-  and cannot load external resources. MCP work is limited to marking resume
-  bodies, application cover letters, and status-change notes as Markdown source
-  in field descriptions and `contentMediaType: "text/markdown"` annotations
-  where supported. Descriptions are the reliable signal; MCP returns source,
-  not rendered HTML.
+- 2026-12-03 — Phase 28 adds sanitized Markdown display, owner-scoped reusable
+  application/resume links, User Config defaults for new resumes, guarded
+  user-scoped custom print CSS, and browser Print / Save as PDF. The print view
+  includes documents only, without an application/company heading. MCP returns
+  stored Markdown source and field descriptions identify it as Markdown, not HTML.
+
+- 2026-12-02 — PostgreSQL replaces SQLite for application runtime, development,
+  and tests. Existing versioned migrations are retained and translated instead
+  of squashing history; a one-time command copies data from a consistent,
+  current-schema SQLite backup into a fresh migrated PostgreSQL database.
+  Existing SQLite backup scripts remain for source-backup purposes only.
+- 2026-12-02 — Local development/test defaults use the supplied
+  `postgres`/`postgres` credentials. Production requires a secret `DATABASE_URL`.
+  `mix ecto.setup` seeds `demo@example.com` and five sample applications; the
+  password is supplied through `DEMO_SEED_PASSWORD` or a hidden prompt.
+- 2026-12-02 — SQLite import replaces PostgreSQL's migration-seeded status rows
+  with source statuses to preserve ids, and refuses any target containing
+  application data. The import is one transaction and leaves the source file
+  untouched.
+- 2026-12-03 — The production hostname is `jobs.bruno.api.br`; Kamal service
+  and Docker label are `job-tracker2`.
+  PostgreSQL connection credentials are supplied only through the Kamal
+  `DATABASE_URL` secret; PostgreSQL initialization variables are not app env.
+
 - 2026-12-02 — Position type is one optional category with the values `Direct`,
   `Agency`, `Contract`, and `Freelance`; blank means unspecified. Agency is the
   selected label for recruitment-agency opportunities. MCP application URLs
@@ -252,7 +239,6 @@ slash-safe.
 
 ## Blockers and Open Questions
 
-
 Operator-only blockers (no code blocker):
 
 - Real domain/DNS and a TLS certificate, plus load-balancer/proxy configuration.
@@ -274,8 +260,7 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 ## Next Actions
 
-1. Confirm whether to port Phase 27 onto PostgreSQL `main` or keep this feature
-   on the SQLite branch; do not merge across the database transition blindly.
+1. Await review of Phase 25 — Position Type and MCP Application URLs.
 2. Operator: provision DNS/TLS, the persistent volume, and production secrets.
 3. Operator: connect monitoring/log aggregation and schedule encrypted off-site
    backups; run a restore drill.
@@ -294,52 +279,94 @@ Add one entry per session, newest first, in this format:
 
 ### 2026-12-03
 
-- **Done:** Completed Phase 27: sanitized Markdown rendering for resumes,
-  cover letters, and status notes; reusable scoped application/resume links;
-  User Config defaults and safe custom print CSS; and an authenticated
-  browser-print view containing documents only. Added MCP Markdown field descriptions
-  and context, LiveView, print, and isolation coverage.
-- **Verification:** `mix assets.build` and `mix precommit` pass; 427 tests pass.
-- **Assumptions:** Custom CSS is limited to 10,000 bytes and rejects external
-  resource patterns. The print view omits the application/company heading.
-- **Blockers:** None identified.
-- **Commit:** `0e867a7` — `Phase 27: Add application CV materials and User Config`.
-- **Next:** Confirm integration strategy. Local `main` is 14 commits ahead and
-  contains a PostgreSQL migration; this feature branch remains SQLite. Avoid a
-  blind merge or database conversion until the target is confirmed.
+- **Done:** Ported Phase 28 CV Markdown, application materials, and User Config
+  on top of the PostgreSQL Phase 27 branch. Preserved the PostgreSQL migration
+  and operations work while merging the implementation.
+- **Verification:** PostgreSQL migrations, `mix assets.build`, and `mix
+  precommit` pass; 429 tests pass.
+- **Next:** Commit the PostgreSQL merge and attempt merging this branch into
+  `main`.
+
 
 ### 2026-12-03
 
-- **Done:** Began Phase 27.1. Added MDEx 0.15 for Markdown parsing and
-  Ammonia-backed sanitization; resume bodies and status-change notes now render
-  Markdown. MCP field descriptions identify resume bodies and status notes as
-  Markdown source, while responses continue returning stored source.
-- **Verification:** Focused Markdown, resume/application LiveView, and MCP tests
-  pass (101 tests); `mix precommit` passes (405 tests).
-- **Assumptions:** The current Phantom MCP field DSL does not support
-  `contentMediaType`; descriptions are used as the compatibility signal.
-  Earmark was avoided because the available version reports a stored-XSS
-  advisory.
-- **Decision:** The print view contains only the documents, without an
-  application/company heading.
-- **Next:** Continue with the application materials implementation.
+- **Done:** Added `make db-backup` and `make db-restore` for verified custom
+  PostgreSQL dumps and safe restore into a new staging database. Updated the
+  active Kamal host, Phoenix host fallback, allowed MCP origin, and deployment
+  docs from `jobs.bruno.xyz.br` to `jobs.bruno.api.br`.
+- **Verification:** `make -n db-backup`, `make -n db-restore DUMP=...`,
+  `git diff --check`, and `mix precommit` pass (402 tests). Backup and restore
+  commands were dry-run only; no production database operation was run.
+- **Commit:** `11eba8a` — `Phase 27.11: Add PostgreSQL backup/restore targets`.
+- **Next:** Review the local commit; verify DNS and Cloudflare settings before
+  deploying the hostname change.
 
-### 2026-12-03
+### 2026-12-02
 
-- **Done:** Created the `cv-markdown-print-plan` worktree and documented Phase
-  27 in `PRODUCT.md` and `TASKS.md`: Markdown CV rendering, application-linked
-  resumes and cover letters, browser print-to-PDF, and User Config defaults and
-  print CSS. Added the requested Markdown rendering for status-change notes.
-- **Verification:** Documentation-only review; no application code or tests
-  changed or run. Implementation has not started.
-- **Assumptions:** One resume per application (reusable across applications);
-  status notes, CV bodies, and cover letters render sanitized Markdown; profile
-  values prefill new resumes only; deleting a resume unlinks it; browser
-  print-to-PDF; MCP schema/description changes are limited to identifying the
-  affected fields as Markdown source, not HTML.
-- **Blockers:** Await user approval and decide whether the print view should
-  include an application/company heading.
-- **Next:** Review the Phase 27 plan, then begin task 27.1 after approval.
+- **Done:** Updated GitHub Actions checkout and cache actions to their Node.js
+  24-compatible major versions (`actions/checkout@v5` and `actions/cache@v5`).
+- **Verification:** `mix precommit` passes (402 tests). The reported deprecated
+  `xref: [exclude: ...]` setting is not present in the current repository;
+  `mix.exs` contains no `xref` configuration, so there was nothing to migrate
+  to `elixirc_options`.
+- **Commit:** Pending.
+- **Next:** Re-run CI to confirm the runner warnings are cleared.
+
+### 2026-12-02
+
+- **Done:** Set Kamal's service and network alias, plus the Docker image service
+  label, to `job-tracker2` for the separate deployment.
+- **Verification:** `git diff --check` and `mix precommit` pass (402 tests).
+- **Commit:** `733b5f0` — `Phase 27.8: Set distinct Kamal service identity`.
+- **Next:** Verify the deployed app container's private network route to
+  `infrastructure-postgres` and configure the `DATABASE_URL` secret.
+
+### 2026-12-02
+
+- **Done:** Updated the Kamal deployment settings to the user-provided
+  `jobs.bruno.xyz.br` hostname, removed PostgreSQL container bootstrap variables
+  and duplicate cleartext database URL from the app environment, and aligned the
+  Docker service label with the existing Kamal service name.
+- **Verification:** `mix precommit` passes (402 tests).
+- **Commit:** `91acba4` — `Phase 27.6: Clean up Kamal database environment`.
+- **Blockers:** Confirm that the Kamal app container can resolve and reach
+  `infrastructure-postgres` on a shared/private Docker network; add the password
+  to the Kamal `DATABASE_URL` secret.
+- **Next:** Complete network reachability and secret provisioning before redeploy.
+
+### 2026-12-02
+
+- **Done:** Changed the Docker image `service` label to `job-tracker2`.
+- **Verification:** `git diff --check` and `mix precommit` pass (402 tests).
+- **Commit:** `2921a26` — `Phase 27.4: Set temporary Kamal service label`.
+- **Next:** Align Kamal's `service` and network alias with this label before
+  deploying the temporary service.
+
+### 2026-12-02
+
+- **Done:** Constrained Postgrex to `~> 0.23.0` instead of an unbounded
+  requirement.
+- **Verification:** `mix deps.get` and `mix precommit` pass; 402 tests.
+- **Commit:** `80e36d7` — `Phase 27.2: Pin Postgrex compatible range`.
+- **Next:** Await review.
+
+### 2026-12-02
+
+- **Done:** Phase 27 — switched runtime/dev/test to PostgreSQL, preserved and
+  adapted the Ecto migration history, added the transactional
+  `mix postgres.import_sqlite` importer, made demo seeding idempotent and wired
+  into `mix ecto.setup`, configured `jobtracker2.bruno.api.br`, and updated CI,
+  product, setup, deployment, and agent documentation.
+- **Verification:** Local PostgreSQL migrations and `mix setup` pass. The
+  SQLite importer integration test verifies relational records, id preservation,
+  serial sequence advancement, and refusal to overwrite a non-empty target.
+  `mix precommit` passes with 402 tests.
+- **Commit:** `8c3e27b` — `Phase 27: Migrate application to PostgreSQL`.
+- **Assumptions:** See the Phase 27 decisions in Assumptions Made above.
+- **Blockers:** Production PostgreSQL provisioning, secret injection, source
+  backup/import, DNS/TLS, and traffic cutover remain operator actions.
+- **Next:** Review Phase 27; provision the production database and DNS/TLS, then
+  perform a rehearsed SQLite backup/import and verified cutover.
 
 ### 2026-12-02
 

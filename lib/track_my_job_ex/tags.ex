@@ -6,8 +6,8 @@ defmodule TrackMyJobEx.Tags do
   `TrackMyJobEx.Accounts.Scope` as its first argument and scopes queries by
   `scope.user.id`; another user's tag id behaves as "not found".
 
-  Name uniqueness is case-insensitive per user, enforced by a `COLLATE NOCASE`
-  unique index created in a migration. The original casing is preserved.
+  Name uniqueness is case-insensitive per user, enforced by a functional unique
+  index. The original casing is preserved.
   """
 
   import Ecto.Query, warn: false
@@ -66,7 +66,7 @@ defmodule TrackMyJobEx.Tags do
       from(tag in Tag,
         where:
           tag.user_id == ^scope.user.id and
-            fragment("? = ? COLLATE NOCASE", tag.name, ^name)
+            fragment("lower(?) = lower(?)", tag.name, ^name)
       )
     )
   end

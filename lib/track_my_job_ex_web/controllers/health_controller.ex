@@ -4,7 +4,7 @@ defmodule TrackMyJobExWeb.HealthController do
 
   The endpoint intentionally does not require authentication and returns no
   application data. It only reports whether the database answers a trivial
-  query, so a load balancer can stop routing traffic when SQLite is unavailable.
+  query, so a load balancer can stop routing traffic when PostgreSQL is unavailable.
   """
 
   use TrackMyJobExWeb, :controller

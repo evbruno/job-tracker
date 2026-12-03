@@ -620,14 +620,21 @@ defmodule TrackMyJobEx.JobApplicationsTest do
       original_status_id = application.status_id
 
       Repo.query!("""
-      CREATE TRIGGER application_status_histories_abort_insert
-      BEFORE INSERT ON application_status_histories
+      CREATE FUNCTION abort_history_insert() RETURNS trigger
+      LANGUAGE plpgsql AS $$
       BEGIN
-        SELECT RAISE(ABORT, 'forced history failure');
-      END
+        RAISE EXCEPTION 'forced history failure';
+      END;
+      $$
       """)
 
-      assert_raise Exqlite.Error, fn ->
+      Repo.query!("""
+      CREATE TRIGGER application_status_histories_abort_insert
+      BEFORE INSERT ON application_status_histories
+      FOR EACH ROW EXECUTE FUNCTION abort_history_insert()
+      """)
+
+      assert_raise Postgrex.Error, fn ->
         JobApplications.change_status(scope, application, %{status_id: applied.id})
       end
 

@@ -838,7 +838,7 @@ defmodule TrackMyJobEx.JobApplications do
     where(
       query,
       [application],
-      fragment("? = ? COLLATE NOCASE", field(application, ^field), ^value)
+      fragment("lower(?) = lower(?)", field(application, ^field), ^value)
     )
   end
 
@@ -893,11 +893,19 @@ defmodule TrackMyJobEx.JobApplications do
   end
 
   defp order_by_sort(query, "start_date", "asc") do
-    order_by(query, [application], asc: application.start_date, asc: application.id)
+    order_by(query, [application],
+      asc: fragment("CASE WHEN ? IS NULL THEN 1 ELSE 0 END", application.start_date),
+      asc: application.start_date,
+      asc: application.id
+    )
   end
 
   defp order_by_sort(query, "start_date", _direction) do
-    order_by(query, [application], desc: application.start_date, desc: application.id)
+    order_by(query, [application],
+      asc: fragment("CASE WHEN ? IS NULL THEN 1 ELSE 0 END", application.start_date),
+      desc: application.start_date,
+      desc: application.id
+    )
   end
 
   defp order_by_sort(query, "updated", "asc") do

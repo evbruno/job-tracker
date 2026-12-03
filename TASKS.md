@@ -2,23 +2,65 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 27 — CV Markdown, Application Materials, and User Config
+**Current phase:** Phase 28 — CV Markdown, Application Materials, and User Config
 
-**Overall status:** Phases 1–26 complete.
+**Overall status:** Phases 1–28 complete on this branch.
 
-**Current milestone:** Phase 27 — CV Markdown, Application Materials, and User Config.
+**Current milestone:** Phase 28 — CV Markdown, Application Materials, and User Config.
 
-**Current task group:** Phase 27.5 — Tests and documentation (in progress).
+**Current task group:** Phase 28 PostgreSQL port verified; branch integration pending.
 
 ---
 
-## Phase 27 — CV Markdown, Application Materials, and User Config
+## Phase 27 — PostgreSQL Migration
+
+- [x] Switch app/dev/test/release Repo configuration to PostgreSQL.
+- [x] Preserve versioned migrations and make them PostgreSQL-compatible.
+- [x] Add a safe, transactional Mix task to import all data from SQLite.
+- [x] Make the normal seed flow create usable demo data.
+- [x] Configure the public host `jobs.bruno.api.br`.
+- [x] Update CI, setup, deployment, and database documentation.
+- [x] Test PostgreSQL migrations, the full suite, seed flow, and SQLite import.
+- [x] Run `mix precommit`.
+
+**Acceptance criteria:**
+- Fresh PostgreSQL databases can be migrated using the current Ecto history.
+- Case-insensitive account/tag/company/recruiter behavior works on PostgreSQL.
+- SQLite data imports without altering the source, preserving ids and relations;
+  import refuses to overwrite existing destination data and rolls back failures.
+- `mix ecto.setup` creates demo data and the application works on PostgreSQL.
+- Production configuration uses `DATABASE_URL` and
+  `PHX_HOST=jobs.bruno.api.br`.
+- `mix precommit` passes.
+
+**Completion notes:** The application Repo and all default environments use
+PostgreSQL; local dev/test defaults use the supplied `postgres` credentials, and
+production requires `DATABASE_URL`. The existing migration history was retained
+and translated for PostgreSQL, including expression indexes for case-insensitive
+uniqueness/filtering, PostgreSQL bytea and array-compatible columns, and portable
+sort ordering. `mix postgres.import_sqlite PATH` reads SQLite through a separate
+source Repo, imports all records atomically into an empty migrated PostgreSQL
+target, preserves ids/timestamps/relations, advances serial sequences, and never
+writes the source. `mix ecto.setup` now seeds an idempotent demo user and five
+applications. Configured the temporary host in deploy/runtime settings and
+enabled PostgreSQL service-backed CI. The full suite and importer integration
+test pass; `mix precommit` passes with 402 tests.
+The Postgrex dependency is constrained to the compatible `~> 0.23.0` series.
+The Docker image service label matches the separate Kamal service
+`job-tracker2`.
+Makefile targets `db-backup` and `db-restore` support a verified custom-format
+dump and a non-overwriting staging restore. The production host is
+`jobs.bruno.api.br`.
+
+---
+
+## Phase 28 — CV Markdown, Application Materials, and User Config
 
 The plan was approved and implementation is underway. This phase supersedes the
 earlier product decision that resume/application linking and PDF output were out
 of scope.
 
-### 27.1 Markdown rendering
+### 28.1 Markdown rendering
 
 - [x] Select and add a Markdown parser; justify the dependency.
 - [x] Render resume bodies, application cover letters, and status-change notes
@@ -34,14 +76,14 @@ of scope.
 
 **Progress:** MDEx 0.15 is used for CommonMark rendering and its built-in
 Ammonia-backed sanitizer. It was selected instead of Earmark because the
-available Earmark release reported a stored-XSS security advisory. Resume bodies
+available Earmark release reported a stored-XSS security advisory. Resume bodies,
 status-change notes, and application cover letters render as sanitized Markdown;
 existing plain-text resume bodies remain legible. MCP descriptions identify all
 three fields as Markdown source, and responses continue returning stored source.
 The current Phantom MCP field DSL does not expose `contentMediaType`, so
 descriptions are the available compatibility signal.
 
-### 27.2 Application materials
+### 28.2 Application materials
 
 - [x] Add an optional Markdown cover-letter field to applications.
 - [x] Allow each application to link to at most one current-user resume; permit
@@ -53,7 +95,7 @@ descriptions are the available compatibility signal.
 - [x] When a resume is deleted, remove its application link without deleting the
   application or cover letter.
 
-### 27.3 User Config
+### 28.3 User Config
 
 - [x] Add a scoped user profile configuration page and persistence for optional
   full name, headline, phone, location, LinkedIn URL, GitHub URL, and portfolio
@@ -65,7 +107,7 @@ descriptions are the available compatibility signal.
   prevent external resource loading; blank or invalid CSS must leave the default
   print design usable.
 
-### 27.4 Application print view
+### 28.4 Application print view
 
 - [x] Add an authenticated print-friendly application materials page containing
   the linked resume and optional cover letter.
@@ -75,7 +117,7 @@ descriptions are the available compatibility signal.
   server-side PDF renderer or persist generated PDFs.
 - [x] Keep output legible in grayscale and test custom CSS application.
 
-### 27.5 Tests and documentation
+### 28.5 Tests and documentation
 
 - [x] Add migration/context, Markdown safety (including status notes),
   form, list/detail, print-view, profile-default, and cross-user isolation
@@ -119,8 +161,8 @@ new resumes. Custom print CSS is limited to 10,000 bytes and rejects external
 resource loading. The authenticated print view contains only the resume and
 optional cover letter and invokes the browser's Print / Save as PDF flow.
 MCP field descriptions identify Markdown source and clarify that content is not
-rendered HTML. `mix precommit` passes with
-427 tests.
+rendered HTML. The Phase 28 migrations run on PostgreSQL, and `mix precommit`
+passes with 429 tests.
 
 ---
 

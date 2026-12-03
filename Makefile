@@ -12,6 +12,13 @@ BUILDER    ?= ex-wallet-builder
 PORT       ?= 4000
 DB_DIR     ?= $(CURDIR)/db_data
 API_TOKEN  ?=
+PG_CONTAINER ?= infrastructure-postgres
+PG_DATABASE  ?= jobtracker
+PG_BACKUP_USER ?= jobtracker_backup
+PG_RESTORE_USER ?= jobtracker
+PG_ADMIN_USER ?= postgres
+BACKUP_DIR ?= /pg-data-bkp
+RESTORE_DB ?= jobtracker-staging
 
 # recursive (=) so TAG, defined further down, is picked up
 IMAGE_REF   = $(REGISTRY)/$(IMAGE):$(TAG)
@@ -103,3 +110,35 @@ status:
 
 logs:
 	set -a && . .kamal/secrets && set +a && kamal app logs -f
+
+
+# ---------------------------------------------------------------------------
+# PostgreSQL backup and restore
+# ---------------------------------------------------------------------------
+
+.PHONY: db-backup
+db-backup: ## Dump PostgreSQL to BACKUP_DIR using the read-only backup role
+	@set -eu; \
+	umask 077; \
+	mkdir -p "$(BACKUP_DIR)"; \
+	backup="$(BACKUP_DIR)/$(PG_DATABASE)-$$(date -u +%Y%m%dT%H%M%SZ).dump"; \
+	tmp="$$backup.partial"; \
+	trap 'rm -f "$$tmp"' EXIT HUP INT TERM; \
+	$(DOCKER) exec "$(PG_CONTAINER)" pg_dump \
+		-U "$(PG_BACKUP_USER)" -d "$(PG_DATABASE)" -Fc > "$$tmp"; \
+	$(DOCKER) exec -i "$(PG_CONTAINER)" pg_restore --list < "$$tmp" >/dev/null; \
+	chmod 600 "$$tmp"; \
+	mv "$$tmp" "$$backup"; \
+	trap - EXIT HUP INT TERM; \
+	echo "Backup created: $$backup"
+
+.PHONY: db-restore
+db-restore: ## Restore DUMP into a new RESTORE_DB (defaults to jobtracker-staging)
+	@test -n "$(DUMP)" || (echo "Usage: make db-restore DUMP=/path/to/backup.dump [RESTORE_DB=jobtracker-staging]" >&2; exit 2)
+	@test -r "$(DUMP)" || (echo "Cannot read dump: $(DUMP)" >&2; exit 2)
+	$(DOCKER) exec "$(PG_CONTAINER)" createdb \
+		-U "$(PG_ADMIN_USER)" -O "$(PG_RESTORE_USER)" "$(RESTORE_DB)"
+	$(DOCKER) exec -i "$(PG_CONTAINER)" pg_restore \
+		-U "$(PG_RESTORE_USER)" -d "$(RESTORE_DB)" \
+		--no-owner --no-privileges --exit-on-error --single-transaction \
+		< "$(DUMP)"

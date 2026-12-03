@@ -232,7 +232,7 @@ Behavior:
 - Default sort: latest start date first. Applications without a start date
   follow dated applications when sorting descending.
 - Sort direction can be toggled (ascending/descending) for each sort field.
-- Search is case-insensitive and matches partial text in position title or company name. SQLite has no `ILIKE`: use `LIKE` or `lower()`. Case-insensitivity is only guaranteed for ASCII characters, which is acceptable for the initial version.
+- Search is case-insensitive and matches partial text in position title or company name using PostgreSQL `lower(...)` expressions.
 - Multiple filters combine with AND (e.g. status AND company AND tag).
 - Filtering by multiple tags uses AND: only applications having all selected tags are shown.
 - Filter and search state is reflected in the URL query string so it survives refresh and can be bookmarked.
@@ -463,10 +463,12 @@ Requirements:
 Use the latest stable versions of Elixir, Phoenix, and LiveView available at project start, and pin them in the repository (`.tool-versions` or equivalent).
 
 ### Database
-- SQLite3 via the `ecto_sqlite3` adapter (`mix phx.new --database sqlite3`).
-- The database file is never committed to Git. In production it lives on a persistent volume.
-- Foreign key enforcement and WAL journal mode must be on (verify the adapter defaults in the config).
-- SQLite allows one writer at a time. Keep transactions short.
+- PostgreSQL via Ecto/Postgrex in development, test, and production.
+- Configure the database with `DATABASE_URL`; do not commit credentials.
+- SQLite remains a supported one-time source format for importing existing
+  installations with `mix postgres.import_sqlite`.
+- Preserve and apply the versioned Ecto migration history to create the target
+  schema; Ecto migrations do not copy existing data between database engines.
 
 ### Frontend
 - Phoenix LiveView
@@ -497,8 +499,8 @@ Use the latest stable versions of Elixir, Phoenix, and LiveView available at pro
 - Keep business logic out of LiveView modules.
 - Use Ecto changesets for validation.
 - Use database constraints where appropriate (foreign keys, unique indexes, not-null).
-- Use only SQLite-compatible database features: no `ILIKE`, `citext`, arrays, or `jsonb`.
-- SQLite has limited `ALTER TABLE` support, so get table definitions right before building on them.
+- Use PostgreSQL-compatible Ecto queries and migrations; case-insensitive
+  uniqueness and matching use functional `lower(...)` indexes/expressions.
 - Enforce user ownership at the context/query level.
 - Use transactions (`Ecto.Multi`) for status changes and history creation.
 - Keep migrations version-controlled.
@@ -600,7 +602,7 @@ The MVP is successful when a user can:
 | Not Pursuing status | Predefined status for opportunities the user chose not to pursue |
 | Application archiving | Reversible soft delete; hidden by default; filter to show archived |
 | Timestamps | Stored and displayed in UTC |
-| Database | SQLite3 (`ecto_sqlite3`) |
+| Database | PostgreSQL (`postgrex`); one-time SQLite import supported |
 | User provisioning | Custom Mix task |
 | Public registration | Disabled |
 | Admin panel | Required for user and MCP token administration |
