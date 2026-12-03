@@ -62,6 +62,11 @@ run: ## Run the Phoenix development server on :$(PORT)
 	PORT=$(PORT) mix phx.server
 
 
+.PHONY: start-local-server
+start-local-server:
+	PORT=$(PORT) DATABASE_URL='postgres://postgres:postgres@127.0.0.1:5432/track_my_job_ex_dev' \
+        iex -S mix phx.server
+
 # ---------------------------------------------------------------------------
 # Docker
 # ---------------------------------------------------------------------------
