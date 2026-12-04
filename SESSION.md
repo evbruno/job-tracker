@@ -9,7 +9,7 @@ Update it before ending every session.
 
 - **Current phase:** Phase 29 — Standalone CV Printing.
 - **Current task group:** Standalone CV printing implemented on `feat/standalone-cv-print`.
-- **Next task:** Commit the verified feature; no push.
+- **Next task:** Review the verified feature; no push.
 - **Overall status:** Phases 1–28 complete; Phase 29 is complete on this branch.
 - **Verification:** Standalone print tests pass (3 tests); `mix precommit` passes (432 tests).
 - **Merge commit:** `f14003b` — Phase 28 feature branch fast-forwarded into `main`.
@@ -287,7 +287,8 @@ Add one entry per session, newest first, in this format:
   single scoped resume and applies the signed-in user's saved print CSS.
 - **Verification:** `mix test test/track_my_job_ex_web/live/resume_print_live_test.exs`
   passes (3 tests); `mix precommit` passes (432 tests).
-- **Next:** Commit the verified feature on `feat/standalone-cv-print`. No push.
+- **Commit:** `e7feb29236` — `Phase 29.1: Add standalone CV printing`.
+- **Next:** Review the feature. No push.
 
 ### 2026-12-03
 
