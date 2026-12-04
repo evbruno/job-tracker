@@ -52,6 +52,9 @@ Makefile targets `db-backup` and `db-restore` support a verified custom-format
 dump and a non-overwriting staging restore. The production host is
 `jobs.bruno.api.br`.
 
+The restore target is replaced on each run after the custom-format dump is
+validated; the `jobtracker` restore role is created if absent and enabled to log in.
+
 ---
 
 ## Phase 28 — CV Markdown, Application Materials, and User Config

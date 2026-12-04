@@ -143,10 +143,12 @@ make db-restore DUMP=/pg-data-bkp/jobtracker-YYYYMMDDTHHMMSSZ.dump
 `db-backup` writes a custom-format dump under `/pg-data-bkp` using the
 `jobtracker_backup` read-only role and verifies the archive can be listed.
 Override `BACKUP_DIR`, `PG_CONTAINER`, or `PG_DATABASE` as needed. `db-restore`
-creates a new database (default `jobtracker-staging`) owned by `jobtracker`;
-it refuses to overwrite an existing database and skips source ownership and
-privilege grants. Restored data is production data, so secure the target and
-backup files accordingly.
+validates the dump, creates the `jobtracker` restore role if needed, ensures it
+can log in, and replaces `RESTORE_DB` (default `jobtracker-staging`) with the
+restored database owned by that role. Existing data in `RESTORE_DB` is
+destroyed; choose a separate `RESTORE_DB` to preserve it. The restore skips
+source ownership and privilege grants. Restored data is production data, so
+secure the target and backup files accordingly.
 
 ## HTTPS
 

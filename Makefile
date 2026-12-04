@@ -133,9 +133,23 @@ db-backup: ## Dump PostgreSQL to BACKUP_DIR using the read-only backup role
 	echo "Backup created: $$backup"
 
 .PHONY: db-restore
-db-restore: ## Restore DUMP into a new RESTORE_DB (defaults to jobtracker-staging)
+db-restore: ## Replace RESTORE_DB with DUMP (defaults to jobtracker-staging)
 	@test -n "$(DUMP)" || (echo "Usage: make db-restore DUMP=/path/to/backup.dump [RESTORE_DB=jobtracker-staging]" >&2; exit 2)
 	@test -r "$(DUMP)" || (echo "Cannot read dump: $(DUMP)" >&2; exit 2)
+	$(DOCKER) exec -i "$(PG_CONTAINER)" pg_restore --list < "$(DUMP)" >/dev/null
+	@set -eu; \
+	role_exists=$$($(DOCKER) exec "$(PG_CONTAINER)" psql \
+		-U "$(PG_ADMIN_USER)" -d postgres -tAc \
+		"SELECT 1 FROM pg_roles WHERE rolname = '$(PG_RESTORE_USER)'"); \
+	if [ "$$role_exists" != "1" ]; then \
+		$(DOCKER) exec "$(PG_CONTAINER)" createuser \
+			--login -U "$(PG_ADMIN_USER)" "$(PG_RESTORE_USER)"; \
+	fi
+	$(DOCKER) exec "$(PG_CONTAINER)" psql \
+		-U "$(PG_ADMIN_USER)" -d postgres \
+		-c "ALTER ROLE \"$(PG_RESTORE_USER)\" LOGIN"
+	$(DOCKER) exec "$(PG_CONTAINER)" dropdb \
+		--if-exists -U "$(PG_ADMIN_USER)" "$(RESTORE_DB)"
 	$(DOCKER) exec "$(PG_CONTAINER)" createdb \
 		-U "$(PG_ADMIN_USER)" -O "$(PG_RESTORE_USER)" "$(RESTORE_DB)"
 	$(DOCKER) exec -i "$(PG_CONTAINER)" pg_restore \
