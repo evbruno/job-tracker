@@ -282,6 +282,16 @@ Add one entry per session, newest first, in this format:
 
 ### 2026-12-04
 
+- **Done:** Committed Phase 30 as `1867d57` and added
+  `make db-create-dev` (`69190a5`) to create `jobtracker-dev-<branch>`.
+  Created `jobtracker-dev-OPENCODE` using the running local `postgres`
+  container, migrated and seeded it with five demo applications, and started
+  the Phoenix server on port 4000.
+- **Verification:** `http://localhost:4000/users/log-in` returns HTTP 200.
+- **Next:** Server remains running for interactive testing.
+
+### 2026-12-04
+
 - **Done:** Added a separate Save action and a transactional Save and Update All
   Resumes action for profile fields; existing resume title, email, body, and
   tags are preserved. Organized the User Config page into Resume defaults and
