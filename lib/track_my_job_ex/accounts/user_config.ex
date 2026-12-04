@@ -7,9 +7,10 @@ defmodule TrackMyJobEx.Accounts.UserConfig do
   import Ecto.Changeset
 
   @max_css_bytes 10_000
-  @profile_fields ~w(full_name headline phone location linkedin_url github_url portfolio_url)a
+  @profile_fields ~w(email full_name headline phone location linkedin_url github_url portfolio_url)a
 
   schema "user_configs" do
+    field :email, :string
     field :full_name, :string
     field :headline, :string
     field :phone, :string
@@ -31,6 +32,8 @@ defmodule TrackMyJobEx.Accounts.UserConfig do
     user_config
     |> cast(attrs, @profile_fields ++ [:custom_css])
     |> trim_text_fields()
+    |> validate_length(:email, max: 255)
+    |> validate_format(:email, ~r/^[^\s,;]+@[^\s,;]+$/)
     |> validate_length(:full_name, max: 255)
     |> validate_length(:headline, max: 255)
     |> validate_length(:phone, max: 50)

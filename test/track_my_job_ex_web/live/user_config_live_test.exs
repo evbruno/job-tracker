@@ -36,6 +36,32 @@ defmodule TrackMyJobExWeb.UserConfigLiveTest do
     assert has_element?(resume_view, "#resume_linkedin_url[value='https://linkedin.example/ada']")
   end
 
+  test "save and update all resumes applies profile defaults", %{conn: conn} do
+    user = user_fixture()
+    scope = Scope.for_user(user)
+    resume = TrackMyJobEx.ResumesFixtures.resume_fixture(scope)
+    {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/user-config")
+
+    view
+    |> form("#user-config-form", %{
+      "user_config" => %{
+        "email" => "ada@example.com",
+        "full_name" => "Ada",
+        "headline" => "Engineer",
+        "phone" => "555-0100",
+        "location" => "London",
+        "linkedin_url" => "https://linkedin.example/ada"
+      }
+    })
+    |> render_submit(%{"action" => "update_resumes"})
+
+    updated = TrackMyJobEx.Resumes.get_resume(scope, resume.id)
+    assert updated.email == "ada@example.com"
+    assert updated.full_name == "Ada"
+    assert updated.headline == "Engineer"
+    assert updated.body == resume.body
+  end
+
   test "resets only the custom CSS and keeps defaults", %{conn: conn} do
     user = user_fixture()
     scope = Scope.for_user(user)

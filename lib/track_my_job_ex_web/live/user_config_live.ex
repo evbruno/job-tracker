@@ -12,6 +12,7 @@ defmodule TrackMyJobExWeb.UserConfigLive do
   def mount(_params, _session, socket) do
     scope = socket.assigns.current_scope
     config = UserConfig.get_user_config(scope)
+    config = %{config | email: config.email || scope.user.email}
 
     {:ok,
      socket
@@ -31,20 +32,8 @@ defmodule TrackMyJobExWeb.UserConfigLive do
     {:noreply, assign(socket, :form, form)}
   end
 
-  def handle_event("save", %{"user_config" => params}, socket) do
-    scope = socket.assigns.current_scope
-
-    case UserConfig.update_user_config(scope, params) do
-      {:ok, config} ->
-        {:noreply,
-         socket
-         |> assign(:config, config)
-         |> assign(:form, to_form(UserConfigSchema.changeset(config, %{})))
-         |> put_flash(:info, "User Config saved.")}
-
-      {:error, changeset} ->
-        {:noreply, assign(socket, :form, to_form(changeset))}
-    end
+  def handle_event("save", %{"user_config" => params} = all_params, socket) do
+    save_config(params, socket, all_params["action"] == "update_resumes")
   end
 
   def handle_event("reset_css", _params, socket) do
@@ -55,6 +44,31 @@ defmodule TrackMyJobExWeb.UserConfigLive do
          |> assign(:config, config)
          |> assign(:form, to_form(UserConfigSchema.changeset(config, %{})))
          |> put_flash(:info, "Custom CV CSS reset.")}
+
+      {:error, changeset} ->
+        {:noreply, assign(socket, :form, to_form(changeset))}
+    end
+  end
+  defp save_config(params, socket, update_resumes?) do
+    result =
+      if update_resumes? do
+        UserConfig.save_and_update_resumes(socket.assigns.current_scope, params)
+      else
+        UserConfig.update_user_config(socket.assigns.current_scope, params)
+      end
+
+    case result do
+      {:ok, config} ->
+        message =
+          if update_resumes?,
+            do: "User Config saved and all resumes updated.",
+            else: "User Config saved."
+
+        {:noreply,
+         socket
+         |> assign(:config, config)
+         |> assign(:form, to_form(UserConfigSchema.changeset(config, %{})))
+         |> put_flash(:info, message)}
 
       {:error, changeset} ->
         {:noreply, assign(socket, :form, to_form(changeset))}

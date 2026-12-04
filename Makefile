@@ -19,6 +19,9 @@ PG_RESTORE_USER ?= jobtracker
 PG_ADMIN_USER ?= postgres
 BACKUP_DIR ?= /pg-data-bkp
 RESTORE_DB ?= jobtracker-staging
+BRANCH_NAME ?= $(shell git branch --show-current | sed 's/[^[:alnum:]_-]/-/g')
+DEV_DATABASE ?= jobtracker-dev-$(BRANCH_NAME)
+
 
 # recursive (=) so TAG, defined further down, is picked up
 IMAGE_REF   = $(REGISTRY)/$(IMAGE):$(TAG)
@@ -78,6 +81,18 @@ start-local-server:
 start-staging-server: ## Start Phoenix in IEx using the local staging database
 	PORT=$(PORT) DATABASE_URL='postgres://postgres:postgres@127.0.0.1:5432/jobtracker-staging' \
 		iex -S mix phx.server
+
+.PHONY: db-create-dev
+db-create-dev: ## Create jobtracker-dev-<current-branch> in local PostgreSQL
+	@set -eu; \
+	if $(DOCKER) exec "$(PG_CONTAINER)" psql -U "$(PG_ADMIN_USER)" -d postgres -tAc \
+		"SELECT 1 FROM pg_database WHERE datname = '$(DEV_DATABASE)'" | grep -qx 1; then \
+		echo "Database already exists: $(DEV_DATABASE)"; \
+	else \
+		$(DOCKER) exec "$(PG_CONTAINER)" createdb \
+			-U "$(PG_ADMIN_USER)" -O "$(PG_RESTORE_USER)" "$(DEV_DATABASE)"; \
+		echo "Created database: $(DEV_DATABASE)"; \
+	fi
 
 # ---------------------------------------------------------------------------
 # Docker

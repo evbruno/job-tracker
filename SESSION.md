@@ -280,7 +280,16 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 Add one entry per session, newest first, in this format:
 
+
 ### 2026-12-04
+
+- **Done:** Added configurable email defaults, explicit profile-save versus
+  save-and-update-all-resumes behavior, and separate View/Print actions in the
+  resume listing.
+- **Verification:** Focused resume/User Config LiveView tests pass (21 tests);
+  `mix precommit` passes (434 tests).
+- **Next:** Review Phase 30; no push.
+
 
 - **Done:** Set the default print font to Verdana/Geneva/sans-serif and the
   page size to A4 with 16 mm margins. Kept the resume contact links together

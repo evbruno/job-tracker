@@ -14,6 +14,8 @@
           </p>
         </div>
         <div class="grid gap-4 px-4 py-4 sm:grid-cols-2">
+          <.input field={@form[:email]} type="email" label="Email" maxlength="255" required />
+
           <.input field={@form[:full_name]} type="text" label="Full name" maxlength="255" />
           <.input field={@form[:headline]} type="text" label="Headline" maxlength="255" />
           <.input field={@form[:phone]} type="text" label="Phone" maxlength="50" />
@@ -69,7 +71,22 @@
     </div>
 
     <div class="mt-4 flex items-center gap-2">
-      <button type="submit" id="user-config-save" class="btn btn-primary btn-sm">Save User Config</button>
+      <button
+        type="submit"
+        name="action"
+        value="save"
+        id="user-config-save"
+        class="btn btn-primary btn-sm"
+      >Save</button>
+      <button
+        type="submit"
+        name="action"
+        value="update_resumes"
+        id="user-config-save-and-update-resumes"
+        class="btn btn-secondary btn-sm"
+      >
+        Save and Update All Resumes
+      </button>
     </div>
   </.form>
 </Layouts.app>

@@ -225,6 +225,7 @@ defmodule TrackMyJobEx.Resumes do
       scope
       |> UserConfig.get_user_config()
       |> Map.take(UserConfigSchema.profile_fields())
+      |> Enum.reject(fn {_field, value} -> is_nil(value) end)
 
     atom_keys? = Enum.any?(Map.keys(attrs), &is_atom/1) or map_size(attrs) == 0
 

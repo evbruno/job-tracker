@@ -313,6 +313,10 @@ Users can:
 - View resume details.
 - Print a resume independently from any application using browser Print / Save as
   PDF. The standalone print view uses the same per-user custom print CSS.
+
+The resume list provides separate View and Print actions for each resume. Print
+opens the standalone `/resumes/:id/print` view directly.
+
 - List their own resumes, most recently updated first.
 - Delete resumes. The UI must ask for confirmation before deleting.
 
@@ -358,6 +362,12 @@ Profile fields are optional; URLs, when present, must be absolute `http`/`https`
 URLs with a host and render through the safe URL helper. Existing resume values
 remain independent and are not overwritten when profile defaults change.
 New resumes prefill these profile values; users may edit them per resume.
+
+User Config also stores the default resume email, prefilled from the user's
+account email. Saving defaults can either update only User Config or save and
+apply every profile field to all existing resumes; resume-specific title, body,
+and tags remain unchanged.
+
 
 Custom CSS applies only to the signed-in user's CV print view. It is limited to
 10,000 bytes and rejects external resource loading (including `@import`,
