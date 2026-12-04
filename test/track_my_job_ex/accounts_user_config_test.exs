@@ -56,6 +56,13 @@ defmodule TrackMyJobEx.AccountsUserConfigTest do
     end
   end
 
+  test "accepts CSS child combinators", %{scope: scope} do
+    css = "#print-resume-body.markdown-content > :first-child { margin-top: 0; }"
+
+    assert {:ok, config} = UserConfig.update_user_config(scope, %{custom_css: css})
+    assert Accounts.UserConfig.safe_print_css(config) == css
+  end
+
   test "accepts local CSS, resets it, and omits tampered unsafe CSS from rendering", %{
     scope: scope
   } do

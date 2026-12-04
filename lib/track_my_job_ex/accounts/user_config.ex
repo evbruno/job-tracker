@@ -53,7 +53,7 @@ defmodule TrackMyJobEx.Accounts.UserConfig do
 
     byte_size(css) <= @max_css_bytes and
       not Regex.match?(~r/@import\b|url\s*\(|image-set\s*\(|@font-face\b/i, downcased) and
-      not Regex.match?(~r/<|>|https?:|\/\//i, downcased)
+      not Regex.match?(~r/<|https?:|\/\//i, downcased)
   end
 
   def valid_custom_css?(_), do: false
