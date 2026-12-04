@@ -282,6 +282,17 @@ Add one entry per session, newest first, in this format:
 
 ### 2026-12-04
 
+- **Done:** Added a separate Save action and a transactional Save and Update All
+  Resumes action for profile fields; existing resume title, email, body, and
+  tags are preserved. Organized the User Config page into Resume defaults and
+  User Config print CSS sections. Resume rows now provide explicit view and
+  direct print icon actions.
+- **Verification:** Focused User Config and resume LiveView tests pass (21
+  tests); `mix precommit` passes (434 tests).
+- **Next:** Review Phase 30; no push.
+
+### 2026-12-04
+
 - **Done:** Set the default print font to Verdana/Geneva/sans-serif and the
   page size to A4 with 16 mm margins. Kept the resume contact links together
   on one line.

@@ -31,20 +31,12 @@ defmodule TrackMyJobExWeb.UserConfigLive do
     {:noreply, assign(socket, :form, form)}
   end
 
+  def handle_event("save", %{"user_config" => params, "save_mode" => "update_resumes"}, socket) do
+    save_user_config(params, socket, true)
+  end
+
   def handle_event("save", %{"user_config" => params}, socket) do
-    scope = socket.assigns.current_scope
-
-    case UserConfig.update_user_config(scope, params) do
-      {:ok, config} ->
-        {:noreply,
-         socket
-         |> assign(:config, config)
-         |> assign(:form, to_form(UserConfigSchema.changeset(config, %{})))
-         |> put_flash(:info, "User Config saved.")}
-
-      {:error, changeset} ->
-        {:noreply, assign(socket, :form, to_form(changeset))}
-    end
+    save_user_config(params, socket, false)
   end
 
   def handle_event("reset_css", _params, socket) do
@@ -55,6 +47,35 @@ defmodule TrackMyJobExWeb.UserConfigLive do
          |> assign(:config, config)
          |> assign(:form, to_form(UserConfigSchema.changeset(config, %{})))
          |> put_flash(:info, "Custom CV CSS reset.")}
+
+      {:error, changeset} ->
+        {:noreply, assign(socket, :form, to_form(changeset))}
+    end
+  end
+
+  defp save_user_config(params, socket, update_resumes?) do
+    scope = socket.assigns.current_scope
+
+    result =
+      if update_resumes? do
+        UserConfig.update_user_config_and_resumes(scope, params)
+      else
+        UserConfig.update_user_config(scope, params)
+      end
+
+    case result do
+      {:ok, config} ->
+        {:noreply,
+         socket
+         |> assign(:config, config)
+         |> assign(:form, to_form(UserConfigSchema.changeset(config, %{})))
+         |> put_flash(
+           :info,
+           if(update_resumes?,
+             do: "User Config saved and all resumes updated.",
+             else: "User Config saved."
+           )
+         )}
 
       {:error, changeset} ->
         {:noreply, assign(socket, :form, to_form(changeset))}

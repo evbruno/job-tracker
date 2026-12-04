@@ -2,14 +2,29 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 29 — Standalone CV Printing
+**Current phase:** Phase 30 — Resume Defaults and List Actions
 
-**Overall status:** Phases 1–28 complete; Phase 29 complete on `feat/standalone-cv-print`.
+**Overall status:** Phases 1–29 complete; Phase 30 complete in the current worktree.
 
-**Current milestone:** Phase 29 — Standalone CV Printing.
-**Current task group:** Phase 29 — Standalone CV Printing.
+**Current milestone:** Phase 30 — Resume Defaults and List Actions.
+**Current task group:** Phase 30 — Resume Defaults and List Actions.
 
 ---
+
+## Phase 30 — Resume Defaults and List Actions
+
+- [x] Organize profile defaults under the Resume section and print CSS under
+  User Config.
+- [x] Add separate Save and Save and Update All Resumes actions.
+- [x] Update all owned resumes' profile fields transactionally when requested,
+  preserving version-specific fields.
+- [x] Replace clickable resume rows with explicit view and direct print actions.
+- [x] Add LiveView coverage and run `mix precommit` (434 tests pass).
+
+**Acceptance criteria:** Regular save leaves existing resumes unchanged;
+bulk save updates only the current user's resume profile fields while preserving
+their title, email, body, and tags. Each resume row exposes view and print
+actions. `mix precommit` passes.
 
 ## Phase 29 — Standalone CV Printing
 
