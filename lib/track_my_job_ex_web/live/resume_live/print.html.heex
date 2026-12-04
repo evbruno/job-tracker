@@ -25,46 +25,24 @@
 
   <article id="print-resume" class="print-document">
     <header class="mb-5 border-b border-rule pb-4">
-      <h1 id="print-resume-title" class="text-2xl font-semibold text-ink">
-        {@resume.title}
-      </h1>
-      <p :if={@resume.full_name} class="mt-1 text-lg font-medium text-ink">
+      <p :if={@resume.full_name} class="text-lg font-medium text-ink">
         {@resume.full_name}
       </p>
-      <p :if={@resume.headline} class="mt-0.5 text-sm text-ink-muted">
+      <p
+        :if={@resume.headline}
+        id="print-resume-headline"
+        class="mt-1 text-xl font-semibold text-ink"
+      >
         {@resume.headline}
       </p>
       <p
-        id="print-resume-contact"
-        class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink-muted"
+        :if={@resume.phone || @resume.location}
+        id="print-resume-contact-details"
+        class="mt-1 flex flex-wrap gap-x-3 text-sm text-ink-muted"
       >
-        <span>{@resume.email}</span>
         <span :if={@resume.phone}>{@resume.phone}</span>
         <span :if={@resume.location}>{@resume.location}</span>
       </p>
-      <div class="mt-1 flex flex-wrap gap-x-3 text-sm">
-        <a
-          :if={url = TrackMyJobExWeb.Formatters.safe_http_url(@resume.linkedin_url)}
-          href={url}
-          class="break-all text-ink underline"
-        >
-          LinkedIn
-        </a>
-        <a
-          :if={url = TrackMyJobExWeb.Formatters.safe_http_url(@resume.github_url)}
-          href={url}
-          class="break-all text-ink underline"
-        >
-          GitHub
-        </a>
-        <a
-          :if={url = TrackMyJobExWeb.Formatters.safe_http_url(@resume.portfolio_url)}
-          href={url}
-          class="break-all text-ink underline"
-        >
-          Portfolio
-        </a>
-      </div>
     </header>
     <div id="print-resume-body" class="markdown-content break-words text-sm text-ink">
       {TrackMyJobExWeb.Markdown.render(@resume.body)}

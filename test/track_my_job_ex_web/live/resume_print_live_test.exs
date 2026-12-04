@@ -15,10 +15,15 @@ defmodule TrackMyJobExWeb.ResumePrintLiveTest do
     resume =
       resume_fixture(scope, %{
         title: "Backend CV",
+        email: "ada@example.com",
         full_name: "Ada Lovelace",
         headline: "Backend engineer",
+        phone: "555-0100",
+        location: "London",
         body: "# Experience\n\nBuilt **systems**.",
-        github_url: "https://github.com/ada"
+        linkedin_url: "https://linkedin.com/in/ada",
+        github_url: "https://github.com/ada",
+        portfolio_url: "https://ada.dev"
       })
 
     css = "#print-resume { font-size: 10pt; }"
@@ -27,12 +32,39 @@ defmodule TrackMyJobExWeb.ResumePrintLiveTest do
     {:ok, view, _html} =
       conn |> log_in_user(user) |> live(~p"/resumes/#{resume.id}/print")
 
-    assert has_element?(view, "#print-resume-title", "Backend CV")
+    refute has_element?(view, "#print-resume-title")
+    refute has_element?(view, "#print-resume", "Backend CV")
     assert has_element?(view, "#print-resume", "Ada Lovelace")
-    assert has_element?(view, "#print-resume", "Backend engineer")
+    assert has_element?(view, "#print-resume-headline.text-xl", "Backend engineer")
+
+    assert has_element?(
+             view,
+             "#print-resume-contact a[href='mailto:ada@example.com']",
+             "ada@example.com"
+           )
+
+    assert has_element?(
+             view,
+             "#print-resume-contact a[href='https://linkedin.com/in/ada']",
+             "linkedin.com/in/ada"
+           )
+
+    assert has_element?(
+             view,
+             "#print-resume-contact a[href='https://github.com/ada']",
+             "github.com/ada"
+           )
+
+    assert has_element?(
+             view,
+             "#print-resume-contact a[href='https://ada.dev']",
+             "ada.dev"
+           )
+
+    assert has_element?(view, "#print-resume-contact-details", "555-0100")
+    assert has_element?(view, "#print-resume-contact-details", "London")
     assert has_element?(view, "#print-resume-body h1", "Experience")
     assert has_element?(view, "#print-resume-body strong", "systems")
-    assert has_element?(view, "#print-resume a[href='https://github.com/ada']", "GitHub")
     assert has_element?(view, "#print-resume-button")
     assert has_element?(view, "#custom-print-css")
     refute has_element?(view, "#print-cover-letter")
