@@ -35,6 +35,29 @@
       >
         {@resume.headline}
       </p>
+      <p id="print-resume-contact" class="mt-2 text-sm text-ink-muted">
+        <a href={"mailto:#{@resume.email}"} class="break-all text-ink underline">
+          {@resume.email}
+        </a>
+        <span :if={url = TrackMyJobExWeb.Formatters.safe_http_url(@resume.linkedin_url)}>
+          |
+          <a href={url} class="break-all text-ink underline">
+            {String.replace(url, ~r/^https?:\/\//i, "")}
+          </a>
+        </span>
+        <span :if={url = TrackMyJobExWeb.Formatters.safe_http_url(@resume.github_url)}>
+          |
+          <a href={url} class="break-all text-ink underline">
+            {String.replace(url, ~r/^https?:\/\//i, "")}
+          </a>
+        </span>
+        <span :if={url = TrackMyJobExWeb.Formatters.safe_http_url(@resume.portfolio_url)}>
+          |
+          <a href={url} class="break-all text-ink underline">
+            {String.replace(url, ~r/^https?:\/\//i, "")}
+          </a>
+        </span>
+      </p>
       <p
         :if={@resume.phone || @resume.location}
         id="print-resume-contact-details"

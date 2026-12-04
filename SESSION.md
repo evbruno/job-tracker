@@ -282,6 +282,12 @@ Add one entry per session, newest first, in this format:
 
 ### 2026-12-04
 
+- **Done:** Set the default print font to Verdana/Geneva/sans-serif and the
+  page size to A4 with 16 mm margins. Kept the resume contact links together
+  on one line.
+- **Verification:** `mix assets.build` and `mix precommit` pass (433 tests).
+- **Next:** Remove the standalone-CV feature worktree; no push.
+
 - **Done:** Added `make start-staging-server`, which runs Phoenix under IEx
   with the local `jobtracker-staging` database URL.
 - **Verification:** `make -n start-staging-server` emits the expected IEx
