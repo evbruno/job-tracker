@@ -79,6 +79,15 @@ start-staging-server: ## Start Phoenix in IEx using the local staging database
 	PORT=$(PORT) DATABASE_URL='postgres://postgres:postgres@127.0.0.1:5432/jobtracker-staging' \
 		iex -S mix phx.server
 
+.PHONY: db-create-dev
+db-create-dev: ## Create a PostgreSQL database named for the current branch
+	@set -eu; \
+	branch="$$(git branch --show-current)"; \
+	test -n "$$branch" || (echo "Cannot create a branch database from a detached HEAD" >&2; exit 2); \
+	database="jobtracker-dev-$$branch"; \
+	$(DOCKER) exec "$(PG_CONTAINER)" createdb -U "$(PG_ADMIN_USER)" "$$database"; \
+	echo "Created database: $$database"
+
 # ---------------------------------------------------------------------------
 # Docker
 # ---------------------------------------------------------------------------
