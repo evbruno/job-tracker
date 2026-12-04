@@ -277,6 +277,26 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 Add one entry per session, newest first, in this format:
 
+### 2026-12-04
+
+- **Done:** Added `make start-staging-server`, which runs Phoenix under IEx
+  with the local `jobtracker-staging` database URL.
+- **Verification:** `make -n start-staging-server` emits the expected IEx
+  command and staging URL; `mix precommit` passes with 429 tests.
+- **Next:** Review the local task commit; no push.
+
+### 2026-12-04
+
+- **Done:** Updated `make db-restore` to validate the dump before replacing the
+  staging target, create the restore role when absent, and enable its login.
+  Restored `jobtracker.dump` into `jobtracker-staging`; verified 3 users and 40
+  applications. Preserved the existing Makefile builder setting and untracked
+  dump file.
+- **Verification:** The restore command and data-count query passed (3 users,
+  40 applications); `mix precommit` passed with 429 tests. An earlier run had
+  one flaky company-suggestion assertion; the rerun passed without changes.
+- **Next:** Review the local fix commit; no push was performed.
+
 ### 2026-12-03
 
 - **Done:** Ported Phase 28 CV Markdown, application materials, and User Config
