@@ -36,6 +36,13 @@
       >
         Edit resume
       </.link>
+      <.link
+        navigate={~p"/resumes/#{@resume.id}/print"}
+        id="print-resume-cv"
+        class="btn btn-ghost btn-sm"
+      >
+        Print CV
+      </.link>
       <button
         type="button"
         id="delete-resume"

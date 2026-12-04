@@ -128,6 +128,7 @@ defmodule TrackMyJobExWeb.Router do
       live "/resumes", ResumeLive.Index, :index
       live "/resumes/new", ResumeLive.New, :new
       live "/resumes/:id/edit", ResumeLive.Edit, :edit
+      live "/resumes/:id/print", ResumeLive.Print, :print
       live "/resumes/:id", ResumeLive.Show, :show
       live "/tags", TagLive.Index, :index
       live "/mcp-tokens", McpTokenLive.Index, :index
