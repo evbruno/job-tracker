@@ -284,9 +284,11 @@ Add one entry per session, newest first, in this format:
 
 - **Done:** Implemented an authenticated standalone CV print view at
   `/resumes/:id/print` and a **Print CV** action on resume details. It renders a
-  single scoped resume and applies the signed-in user's saved print CSS.
+  single scoped resume with saved print CSS. The print header omits the resume
+  title, enlarges the headline, and puts email and available profile links on
+  one line; phone and location remain separate.
 - **Verification:** `mix test test/track_my_job_ex_web/live/resume_print_live_test.exs`
-  passes (3 tests); `mix precommit` passes (432 tests).
+  passes (3 tests); `mix precommit` passes (433 tests).
 - **Commit:** `e7feb29236` — `Phase 29.1: Add standalone CV printing`.
 - **Next:** Review the feature. No push.
 
