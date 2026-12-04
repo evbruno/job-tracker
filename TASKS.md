@@ -55,6 +55,9 @@ dump and a non-overwriting staging restore. The production host is
 The restore target is replaced on each run after the custom-format dump is
 validated; the `jobtracker` restore role is created if absent and enabled to log in.
 
+`make start-staging-server` starts the local Phoenix server in IEx with
+`DATABASE_URL` set to `jobtracker-staging`.
+
 ---
 
 ## Phase 28 — CV Markdown, Application Materials, and User Config

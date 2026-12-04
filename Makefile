@@ -8,7 +8,7 @@ APP        := job-tracker
 IMAGE      ?= job-tracker
 REGISTRY   ?= docker.io/educhaos
 PLATFORM   ?= linux/arm64
-BUILDER    ?= ex-wallet-builder
+BUILDER    ?= arm-builder
 PORT       ?= 4000
 DB_DIR     ?= $(CURDIR)/db_data
 API_TOKEN  ?=
@@ -73,6 +73,11 @@ run: ## Run the Phoenix development server on :$(PORT)
 start-local-server:
 	PORT=$(PORT) DATABASE_URL='postgres://postgres:postgres@127.0.0.1:5432/track_my_job_ex_dev' \
         iex -S mix phx.server
+
+.PHONY: start-staging-server
+start-staging-server: ## Start Phoenix in IEx using the local staging database
+	PORT=$(PORT) DATABASE_URL='postgres://postgres:postgres@127.0.0.1:5432/jobtracker-staging' \
+		iex -S mix phx.server
 
 # ---------------------------------------------------------------------------
 # Docker

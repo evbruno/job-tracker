@@ -279,6 +279,14 @@ Add one entry per session, newest first, in this format:
 
 ### 2026-12-04
 
+- **Done:** Added `make start-staging-server`, which runs Phoenix under IEx
+  with the local `jobtracker-staging` database URL.
+- **Verification:** `make -n start-staging-server` emits the expected IEx
+  command and staging URL; `mix precommit` passes with 429 tests.
+- **Next:** Review the local task commit; no push.
+
+### 2026-12-04
+
 - **Done:** Updated `make db-restore` to validate the dump before replacing the
   staging target, create the restore role when absent, and enable its login.
   Restored `jobtracker.dump` into `jobtracker-staging`; verified 3 users and 40
