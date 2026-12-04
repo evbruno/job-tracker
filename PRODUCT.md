@@ -277,11 +277,13 @@ resume is an in-app link to the resume details page.
 - Users can open an authenticated, print-friendly application materials page
   containing the linked resume and, when present, its cover letter. The page
   uses browser Print / Save as PDF; the app does not generate or store PDF files.
+- Users can also open an authenticated, standalone print view for any of their
+  resumes from the resume details page, without linking it to an application.
 - Print CSS controls typography, margins, page breaks, and hides application
   navigation and print controls. Documents remain readable in grayscale and do
   not rely on background colors.
-- The print view contains only the linked resume and optional cover letter for
-  now; it does not add an application/company heading.
+- The application materials print view contains only the linked resume and
+  optional cover letter for now; it does not add an application/company heading.
 
 ### 3.7 Resumes
 
@@ -309,6 +311,8 @@ Users can:
   existing resumes are not changed when profile defaults are edited.
 - Edit resume details.
 - View resume details.
+- Print a resume independently from any application using browser Print / Save as
+  PDF. The standalone print view uses the same per-user custom print CSS.
 - List their own resumes, most recently updated first.
 - Delete resumes. The UI must ask for confirmation before deleting.
 

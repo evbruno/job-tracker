@@ -2,16 +2,38 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 28 — CV Markdown, Application Materials, and User Config
+**Current phase:** Phase 29 — Standalone CV Printing
 
-**Overall status:** Phases 1–28 complete on this branch.
+**Overall status:** Phases 1–28 complete; Phase 29 complete on `feat/standalone-cv-print`.
 
-**Current milestone:** Phase 28 — CV Markdown, Application Materials, and User Config.
-
-**Current task group:** Phase 28 merged into PostgreSQL `main`.
+**Current milestone:** Phase 29 — Standalone CV Printing.
+**Current task group:** Phase 29 — Standalone CV Printing.
 
 ---
 
+## Phase 29 — Standalone CV Printing
+
+- [x] Add an authenticated standalone resume print page accessible from resume details.
+- [x] Render only that resume, with its sanitized Markdown, contact details, and links.
+- [x] Apply the user's saved custom print CSS and browser Print / Save as PDF action.
+- [x] Add route authorization, ownership-isolation, and rendering coverage.
+- [x] Update product and session documentation.
+- [x] Run `mix precommit`.
+
+**Acceptance criteria:**
+
+- A user can print any owned resume without linking it to an application.
+- The standalone view contains no application heading or cover letter.
+- The view uses the same owner-scoped CSS configuration and browser print flow.
+- Anonymous users are redirected to login; another user's resume behaves as not found.
+- `mix precommit` passes.
+
+**Completion notes:** Added an authenticated `/resumes/:id/print` view and a
+**Print CV** action on resume details. It renders only the selected owner's
+resume, applies their saved safe print CSS, and invokes browser Print / Save as
+PDF. The focused standalone-print tests and `mix precommit` pass (432 tests).
+
+---
 ## Phase 27 — PostgreSQL Migration
 
 - [x] Switch app/dev/test/release Repo configuration to PostgreSQL.

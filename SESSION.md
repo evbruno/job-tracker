@@ -7,11 +7,11 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 28 — CV Markdown, Application Materials, and User Config.
-- **Current task group:** Phase 28 merged into PostgreSQL `main`.
-- **Next task:** Review the merged work; deployment and release remain separate.
-- **Overall status:** Phases 1–28 complete on `main`.
-- **Verification:** PostgreSQL migrations and full `mix precommit` pass (429 tests).
+- **Current phase:** Phase 29 — Standalone CV Printing.
+- **Current task group:** Standalone CV printing implemented on `feat/standalone-cv-print`.
+- **Next task:** Commit the verified feature; no push.
+- **Overall status:** Phases 1–28 complete; Phase 29 is complete on this branch.
+- **Verification:** Standalone print tests pass (3 tests); `mix precommit` passes (432 tests).
 - **Merge commit:** `f14003b` — Phase 28 feature branch fast-forwarded into `main`.
 
 ## Assumptions Made
@@ -21,6 +21,9 @@ Update it before ending every session.
   user-scoped custom print CSS, and browser Print / Save as PDF. The print view
   includes documents only, without an application/company heading. MCP returns
   stored Markdown source and field descriptions identify it as Markdown, not HTML.
+- 2026-12-04 — Standalone CV printing is available from each resume's detail
+  page at `/resumes/:id/print`; it renders only that owner-scoped resume, uses
+  their saved custom print CSS, and invokes browser Print / Save as PDF.
 
 - 2026-12-02 — PostgreSQL replaces SQLite for application runtime, development,
   and tests. Existing versioned migrations are retained and translated instead
@@ -276,6 +279,15 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-04
+
+- **Done:** Implemented an authenticated standalone CV print view at
+  `/resumes/:id/print` and a **Print CV** action on resume details. It renders a
+  single scoped resume and applies the signed-in user's saved print CSS.
+- **Verification:** `mix test test/track_my_job_ex_web/live/resume_print_live_test.exs`
+  passes (3 tests); `mix precommit` passes (432 tests).
+- **Next:** Commit the verified feature on `feat/standalone-cv-print`. No push.
 
 ### 2026-12-03
 
