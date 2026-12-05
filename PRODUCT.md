@@ -308,7 +308,8 @@ Fields:
 Users can:
 - Create resumes. The create form prefills the email from the current user's account.
 - New resumes prefill optional profile values from User Config when available;
-  existing resumes are not changed when profile defaults are edited.
+  existing resumes are not changed when profile defaults are edited unless the
+  user explicitly chooses **Save and Update All Resumes**.
 - Edit resume details.
 - View resume details.
 - Print a resume independently from any application using browser Print / Save as
@@ -355,9 +356,11 @@ Initial profile fields:
 - Optional custom CSS for that user's CV print view.
 
 Profile fields are optional; URLs, when present, must be absolute `http`/`https`
-URLs with a host and render through the safe URL helper. Existing resume values
-remain independent and are not overwritten when profile defaults change.
-New resumes prefill these profile values; users may edit them per resume.
+URLs with a host and render through the safe URL helper. **Save** updates only
+User Config. **Save and Update All Resumes** saves the profile and replaces the
+corresponding profile fields on every resume owned by the user. New resumes
+prefill these profile values; users may edit them per resume. Title, body, email,
+tags, and custom print CSS are not shared resume profile fields.
 
 Custom CSS applies only to the signed-in user's CV print view. It is limited to
 10,000 bytes and rejects external resource loading (including `@import`,
@@ -365,6 +368,9 @@ Custom CSS applies only to the signed-in user's CV print view. It is limited to
 print layout must remain readable if custom CSS is blank or invalid.
 
 All profile reads and writes are scoped to the signed-in user.
+
+The resume list provides separate view and print actions. Print opens the
+standalone `/resumes/:id/print` view directly.
 
 ### 3.9 MCP Access
 

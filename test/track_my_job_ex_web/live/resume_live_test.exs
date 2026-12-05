@@ -31,6 +31,9 @@ defmodule TrackMyJobExWeb.ResumeLiveTest do
       refute has_element?(view, "#resumes-#{other.id}")
       refute has_element?(view, "#resumes-empty")
       assert has_element?(view, "#resumes-count", "2 resumes")
+      assert has_element?(view, "#resumes-#{second.id}-view[href='/resumes/#{second.id}']")
+      assert has_element?(view, "#resumes-#{second.id}-print[href='/resumes/#{second.id}/print']")
+      refute has_element?(view, "#resumes-#{second.id}-link")
 
       document = LazyHTML.from_fragment(render(view))
 

@@ -7,11 +7,12 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 29 — Standalone CV Printing.
-- **Current task group:** Standalone CV printing implemented on `feat/standalone-cv-print`.
+- **Current phase:** Phase 30 — User Config and Resume Actions.
+- **Current task group:** Phase 30 is implemented in the current worktree.
 - **Next task:** Review the verified feature; no push.
-- **Overall status:** Phases 1–28 complete; Phase 29 is complete on this branch.
-- **Verification:** Standalone print tests pass (3 tests); `mix precommit` passes (432 tests).
+- **Overall status:** Phases 1–30 complete in this worktree.
+- **Verification:** Focused resume and User Config suites pass (21 tests);
+  `mix precommit` passes (434 tests).
 - **Merge commit:** `f14003b` — Phase 28 feature branch fast-forwarded into `main`.
 
 ## Assumptions Made
@@ -24,6 +25,11 @@ Update it before ending every session.
 - 2026-12-04 — Standalone CV printing is available from each resume's detail
   page at `/resumes/:id/print`; it renders only that owner-scoped resume, uses
   their saved custom print CSS, and invokes browser Print / Save as PDF.
+- 2026-12-04 — User Config's shared profile fields (full name, headline, phone,
+  location, and profile URLs) can be applied to all owned resumes through an
+  explicit atomic action. Resume title, body, email, and tags stay version
+  specific; custom print CSS stays in User Config. The resume list has separate
+  view and direct print actions.
 
 - 2026-12-02 — PostgreSQL replaces SQLite for application runtime, development,
   and tests. Existing versioned migrations are retained and translated instead
@@ -277,6 +283,22 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ---
 
 ## Session Log
+
+### 2026-12-04
+
+- **Done:** Added save-only and Save and Update All Resumes actions to User
+  Config. The bulk action applies the shared profile values to every resume
+  owned by the signed-in user in the same transaction. Resume rows now use
+  separate eye and printer actions, with print opening `/resumes/:id/print`.
+- Added Makefile targets to create, migrate/seed, and run against the current
+  branch's `jobtracker-dev-<branch>` database. Created and seeded
+  `jobtracker-dev-codex` for local testing.
+- **Verification:** Focused resume and User Config LiveView suites pass (21
+  tests); `mix precommit` passes (434 tests).
+- **Assumption:** “All fields” means profile fields shared between User Config
+  and resumes; title, body, email, tags, and custom print CSS remain specific to
+  their existing purpose.
+- **Next:** Review the verified feature. No push.
 
 Add one entry per session, newest first, in this format:
 

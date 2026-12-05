@@ -31,16 +31,27 @@ defmodule TrackMyJobExWeb.UserConfigLive do
     {:noreply, assign(socket, :form, form)}
   end
 
-  def handle_event("save", %{"user_config" => params}, socket) do
+  def handle_event("save", %{"user_config" => params} = event_params, socket) do
     scope = socket.assigns.current_scope
 
-    case UserConfig.update_user_config(scope, params) do
+    result =
+      case Map.get(event_params, "save_action") do
+        "all_resumes" -> UserConfig.update_user_config_and_resumes(scope, params)
+        _ -> UserConfig.update_user_config(scope, params)
+      end
+
+    case result do
       {:ok, config} ->
+        message =
+          if Map.get(event_params, "save_action") == "all_resumes",
+            do: "User Config saved and all resumes updated.",
+            else: "User Config saved."
+
         {:noreply,
          socket
          |> assign(:config, config)
          |> assign(:form, to_form(UserConfigSchema.changeset(config, %{})))
-         |> put_flash(:info, "User Config saved.")}
+         |> put_flash(:info, message)}
 
       {:error, changeset} ->
         {:noreply, assign(socket, :form, to_form(changeset))}

@@ -13,10 +13,14 @@ PORT       ?= 4000
 DB_DIR     ?= $(CURDIR)/db_data
 API_TOKEN  ?=
 PG_CONTAINER ?= infrastructure-postgres
+BRANCH_PG_CONTAINER ?= postgres
 PG_DATABASE  ?= jobtracker
 PG_BACKUP_USER ?= jobtracker_backup
 PG_RESTORE_USER ?= jobtracker
 PG_ADMIN_USER ?= postgres
+CURRENT_BRANCH := $(shell git branch --show-current | tr '/[:upper:]' '-[:lower:]' | sed 's/[^a-z0-9_-]/-/g')
+BRANCH_DATABASE := jobtracker-dev-$(CURRENT_BRANCH)
+BRANCH_DATABASE_URL := postgres://postgres:postgres@127.0.0.1:5432/$(BRANCH_DATABASE)
 BACKUP_DIR ?= /pg-data-bkp
 RESTORE_DB ?= jobtracker-staging
 
@@ -78,6 +82,27 @@ start-local-server:
 start-staging-server: ## Start Phoenix in IEx using the local staging database
 	PORT=$(PORT) DATABASE_URL='postgres://postgres:postgres@127.0.0.1:5432/jobtracker-staging' \
 		iex -S mix phx.server
+
+.PHONY: db-create-branch
+db-create-branch: ## Create jobtracker-dev-<current-branch> in the local PostgreSQL container
+	@set -eu; \
+	exists=$$($(DOCKER) exec "$(BRANCH_PG_CONTAINER)" psql \
+		-U "$(PG_ADMIN_USER)" -d postgres -tAc \
+		"SELECT 1 FROM pg_database WHERE datname = '$(BRANCH_DATABASE)'" ); \
+	if [ "$$exists" != "1" ]; then \
+		$(DOCKER) exec "$(BRANCH_PG_CONTAINER)" createdb \
+			-U "$(PG_ADMIN_USER)" -O "$(PG_RESTORE_USER)" "$(BRANCH_DATABASE)"; \
+	fi; \
+	echo "Branch database: $(BRANCH_DATABASE)"
+
+.PHONY: db-seed-branch
+db-seed-branch: ## Migrate and seed the current branch's development database
+	DATABASE_URL='$(BRANCH_DATABASE_URL)' mix ecto.migrate
+	DATABASE_URL='$(BRANCH_DATABASE_URL)' mix run priv/repo/seeds.exs
+
+.PHONY: start-branch-server
+start-branch-server: ## Start Phoenix on PORT using the current branch's database
+	PORT=$(PORT) DATABASE_URL='$(BRANCH_DATABASE_URL)' mix phx.server
 
 # ---------------------------------------------------------------------------
 # Docker

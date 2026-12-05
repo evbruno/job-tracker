@@ -3,12 +3,15 @@ defmodule TrackMyJobExWeb.UserConfigLiveTest do
 
   import Phoenix.LiveViewTest
   import TrackMyJobEx.AccountsFixtures
+  import TrackMyJobEx.ResumesFixtures
 
   alias TrackMyJobEx.Accounts.Scope
   alias TrackMyJobEx.UserConfig
 
   test "saves profile defaults and pre-fills a new resume", %{conn: conn} do
     user = user_fixture()
+    scope = Scope.for_user(user)
+    existing_resume = resume_fixture(scope, %{full_name: "Existing Name"})
 
     {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/user-config")
 
@@ -25,6 +28,9 @@ defmodule TrackMyJobExWeb.UserConfigLiveTest do
     |> render_submit()
 
     assert has_element?(view, "#flash-info", "User Config saved.")
+
+    assert TrackMyJobEx.Resumes.get_resume!(scope, existing_resume.id).full_name ==
+             "Existing Name"
 
     {:ok, resume_view, _html} =
       conn |> log_in_user(user) |> live(~p"/resumes/new")
@@ -53,6 +59,29 @@ defmodule TrackMyJobExWeb.UserConfigLiveTest do
     assert config.custom_css == nil
     assert config.full_name == "Ada"
     assert has_element?(view, "#user_config_full_name[value='Ada']")
+  end
+
+  test "save and update all resumes replaces profile values only for the owner", %{conn: conn} do
+    user = user_fixture()
+    scope = Scope.for_user(user)
+    resume = resume_fixture(scope, %{full_name: "Old Name", headline: "Old headline"})
+    other_user = user_fixture()
+    other_resume = resume_fixture(Scope.for_user(other_user), %{full_name: "Keep Name"})
+
+    {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/user-config")
+
+    view
+    |> render_submit("save", %{
+      "save_action" => "all_resumes",
+      "user_config" => %{"full_name" => "New Name", "headline" => "New headline"}
+    })
+
+    assert has_element?(view, "#flash-info", "all resumes updated")
+    assert TrackMyJobEx.Resumes.get_resume!(scope, resume.id).full_name == "New Name"
+    assert TrackMyJobEx.Resumes.get_resume!(scope, resume.id).headline == "New headline"
+
+    assert TrackMyJobEx.Resumes.get_resume!(Scope.for_user(other_user), other_resume.id).full_name ==
+             "Keep Name"
   end
 
   test "rejects invalid external-resource CSS", %{conn: conn} do

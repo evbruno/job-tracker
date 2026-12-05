@@ -2,12 +2,39 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 29 — Standalone CV Printing
+**Current phase:** Phase 30 — User Config and Resume Actions
 
-**Overall status:** Phases 1–28 complete; Phase 29 complete on `feat/standalone-cv-print`.
+**Overall status:** Phases 1–29 complete; Phase 30 in progress.
 
-**Current milestone:** Phase 29 — Standalone CV Printing.
-**Current task group:** Phase 29 — Standalone CV Printing.
+**Current milestone:** Phase 30 — User Config and Resume Actions.
+**Current task group:** Phase 30 — User Config and Resume Actions.
+
+---
+
+## Phase 30 — User Config and Resume Actions
+
+- [x] Add a Save action that saves User Config without changing resumes.
+- [x] Add an atomic Save and Update All Resumes action for shared profile fields,
+  scoped to the current user.
+- [x] Keep new resume prefill from User Config with per-resume overrides.
+- [x] Replace clickable resume rows with distinct view and direct print actions.
+- [x] Add LiveView coverage for ownership and resume-list actions.
+- [x] Run `mix precommit`.
+
+**Acceptance criteria:**
+
+- Save only changes User Config; the bulk action updates only the current user's
+  resume profile fields.
+- Resume-specific title, body, email, and tags remain independent.
+- Resume rows have separate view and `/print` actions.
+- `mix precommit` passes.
+
+**Completion notes:** Save-only persists User Config without changing resumes.
+The explicit bulk action transactionally saves profile defaults and replaces
+the shared name, headline, phone, location, and profile URL fields on all
+resumes owned by the signed-in user. Resume-specific content and tags remain
+independent. The resume index now has separate eye and printer actions. Targeted
+LiveView suites pass (21 tests), and `mix precommit` passes (434 tests).
 
 ---
 
