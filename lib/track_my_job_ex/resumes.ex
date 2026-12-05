@@ -75,8 +75,10 @@ defmodule TrackMyJobEx.Resumes do
   overrides the default and an explicit blank value fails validation.
   """
   def new_resume_changeset(%Scope{} = scope, attrs \\ %{}) when is_map(attrs) do
-    %Resume{user_id: scope.user.id, email: scope.user.email}
-    |> Resume.changeset(prefill_profile_defaults(scope, attrs))
+    config = UserConfig.get_user_config(scope)
+
+    %Resume{user_id: scope.user.id, email: config.email || scope.user.email}
+    |> Resume.changeset(prefill_profile_defaults(config, attrs))
   end
 
   @doc """
@@ -220,11 +222,8 @@ defmodule TrackMyJobEx.Resumes do
 
   ## Helpers
 
-  defp prefill_profile_defaults(scope, attrs) do
-    defaults =
-      scope
-      |> UserConfig.get_user_config()
-      |> Map.take(UserConfigSchema.profile_fields())
+  defp prefill_profile_defaults(config, attrs) do
+    defaults = Map.take(config, UserConfigSchema.profile_fields())
 
     atom_keys? = Enum.any?(Map.keys(attrs), &is_atom/1) or map_size(attrs) == 0
 

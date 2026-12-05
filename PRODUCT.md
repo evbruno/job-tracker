@@ -293,7 +293,9 @@ Fields:
 - Title (required, max 255 characters), for example `Backend — 2026`.
 - Body (required, Markdown text, max 50,000 characters). Existing plain-text
   bodies remain valid and display as paragraphs/line breaks as appropriate.
-- Email (required, valid email address, max 255 characters). Prefilled with the signed-in user's email when a resume is created; the user may change it.
+- Email (required, valid email address, max 255 characters). Prefilled from the
+  current User Config email when set, otherwise from the signed-in user's account
+  email; the user may change it.
 - Full name (optional, max 255 characters).
 - Headline (optional, max 255 characters), for example `Senior backend engineer`.
 - Phone (optional, max 50 characters).
@@ -306,9 +308,12 @@ Fields:
 - Last updated timestamp.
 
 Users can:
-- Create resumes. The create form prefills the email from the current user's account.
-- New resumes prefill optional profile values from User Config when available;
-  existing resumes are not changed when profile defaults are edited.
+- Create resumes. The create form prefills the email from User Config or the
+  current user's account, and the shared profile values from User Config.
+- New resumes prefill the shared profile values and email from User Config when
+  available; saving profile defaults alone does not change existing resumes. A
+  separate **Save and Update All Resumes** action on User Config applies those
+  shared values to every resume owned by the user.
 - Edit resume details.
 - View resume details.
 - Print a resume independently from any application using browser Print / Save as
@@ -345,6 +350,7 @@ comparison, and default/primary resumes are out of scope for this feature.
 Each user can manage a profile used as defaults for newly created resumes.
 Initial profile fields:
 
+- Email.
 - Full name.
 - Headline.
 - Phone.
@@ -355,9 +361,21 @@ Initial profile fields:
 - Optional custom CSS for that user's CV print view.
 
 Profile fields are optional; URLs, when present, must be absolute `http`/`https`
-URLs with a host and render through the safe URL helper. Existing resume values
-remain independent and are not overwritten when profile defaults change.
-New resumes prefill these profile values; users may edit them per resume.
+URLs with a host and render through the safe URL helper. The email, when present,
+must be a valid email address and is used instead of the account email as the
+default for new resumes.
+
+User Config and the resume form expose the same shared profile fields: email,
+full name, headline, phone, location, LinkedIn URL, GitHub URL, and portfolio
+URL. Resume title and body are resume-only content, and custom CSS is a print
+setting rather than a resume field.
+
+New resumes prefill these shared values; users may edit them per resume. Saving
+the profile with **Save** changes only the defaults and leaves existing resumes
+untouched. **Save and Update All Resumes** saves the profile and applies the
+shared values to every resume owned by the user in one transaction. Blank
+optional profile values clear the matching resume fields; because resume email
+is required, a blank profile email falls back to the account email.
 
 Custom CSS applies only to the signed-in user's CV print view. It is limited to
 10,000 bytes and rejects external resource loading (including `@import`,
@@ -518,6 +536,10 @@ Use the latest stable versions of Elixir, Phoenix, and LiveView available at pro
 - Company and recruiter tests must verify that values are trimmed, a blank recruiter is stored as `NULL`, suggestions and filters only use the current user's values, and filters match case-insensitively.
 - Listing tests cover each filter, search, sorting, and pagination.
 - Resume tests cover the email prefill, validation (title, body, email, URLs), tag creation and reuse, ordering, deletion cascades, and cross-user isolation.
+- User Config tests cover email validation, new-resume prefill, **Save** leaving
+  existing resumes unchanged, **Save and Update All Resumes** applying shared
+  fields to every owned resume, blank-value clearing, the account-email fallback,
+  and cross-user isolation.
 - MCP tests cover token creation, hashing, expiry, revocation, cross-user token isolation, authentication challenges, tool CRUD for applications and resumes, tag ownership validation, status history, and the predefined status list.
 - Add LiveView tests for the main flows: login, create application (with company, recruiter, and inline tag creation), change status with notes, create and edit a resume with tags, and filter the list.
 - `mix test` must pass before any task is considered complete.
@@ -590,7 +612,7 @@ The MVP is successful when a user can:
 | Application resume link | Each application links to at most one owned resume; a resume can be reused across applications |
 | Application cover letter | Optional Markdown text stored on the application |
 | CV print view | Application materials print view uses browser Print / Save as PDF |
-| User Config | Optional profile defaults prefill new resumes; existing resumes remain unchanged |
+| User Config | Optional profile defaults prefill new resumes; **Save** leaves existing resumes unchanged; **Save and Update All Resumes** applies the shared fields to every owned resume |
 | Custom CV CSS | User-scoped, size-limited CSS applies only to that user's print view and cannot load external resources |
 | MCP endpoint | Streamable HTTP at `/mcp` |
 | MCP authentication | PATs remain supported; OAuth 2.1 Authorization Code + PKCE, DCR, user consent, resource-bound access tokens, rotating refresh tokens |

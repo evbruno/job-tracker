@@ -2,12 +2,47 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 29 — Standalone CV Printing
+**Current phase:** Phase 30 — User Config and Resume Field Sync
 
-**Overall status:** Phases 1–28 complete; Phase 29 complete on `feat/standalone-cv-print`.
+**Overall status:** Phases 1–30 complete on this worktree.
 
-**Current milestone:** Phase 29 — Standalone CV Printing.
-**Current task group:** Phase 29 — Standalone CV Printing.
+**Current milestone:** Phase 30 — User Config and Resume Field Sync.
+**Current task group:** Phase 30 — User Config and Resume Field Sync.
+
+---
+
+## Phase 30 — User Config and Resume Field Sync
+
+- [x] Add the shared email field to User Config and validate it.
+- [x] Prefill new resumes with every shared User Config field, including email.
+- [x] Add **Save** and **Save and Update All Resumes** actions to User Config.
+- [x] Apply the shared profile values to every owned resume in one transaction.
+- [x] Replace resume-list row navigation with view and print icon actions.
+- [x] Add context, LiveView, and cross-user isolation coverage.
+- [x] Update product and session documentation.
+- [x] Run `mix precommit`.
+
+**Acceptance criteria:**
+
+- User Config and the resume form expose the same shared profile fields: email,
+  full name, headline, phone, location, LinkedIn, GitHub, and portfolio.
+- New resumes prefill the shared values from User Config and remain editable.
+- **Save** saves the defaults without touching existing resumes.
+- **Save and Update All Resumes** saves and applies the shared values to every
+  resume owned by the user; blank values clear optional resume fields and a blank
+  email falls back to the account email.
+- Another user's resumes are never updated.
+- The resume list offers separate view and print icon actions instead of making
+  the whole row navigate.
+- `mix precommit` passes.
+
+**Completion notes:** User Config now stores and validates an optional default
+email and shares the same profile fields as resumes. New resumes prefill those
+values, preferring the User Config email over the account email. The User Config
+page has **Save** (defaults only) and **Save and Update All Resumes** (defaults
+plus every owned resume in one transaction). Resume rows no longer navigate as a
+whole; each row has accessible view and print icon actions, with print linking
+directly to `/resumes/:id/print`.
 
 ---
 

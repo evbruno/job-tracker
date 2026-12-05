@@ -76,6 +76,25 @@ defmodule TrackMyJobEx.ResumesTest do
 
       assert Ecto.Changeset.get_field(changeset, :email) == "other@example.com"
     end
+
+    test "prefills the email from User Config when set", %{scope: scope} do
+      assert {:ok, _config} =
+               UserConfig.update_user_config(scope, %{email: "default@example.com"})
+
+      changeset =
+        Resumes.new_resume_changeset(scope, %{title: "Backend", body: "Body"})
+
+      assert Ecto.Changeset.get_field(changeset, :email) == "default@example.com"
+
+      override =
+        Resumes.new_resume_changeset(scope, %{
+          title: "Backend",
+          body: "Body",
+          email: "other@example.com"
+        })
+
+      assert Ecto.Changeset.get_field(override, :email) == "other@example.com"
+    end
   end
 
   describe "create_resume/2" do

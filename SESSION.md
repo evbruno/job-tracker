@@ -7,14 +7,23 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 29 — Standalone CV Printing.
-- **Current task group:** Standalone CV printing implemented on `feat/standalone-cv-print`.
+- **Current phase:** Phase 30 — User Config and Resume Field Sync.
+- **Current task group:** Shared profile fields, bulk resume sync, and resume-list actions implemented on this worktree.
 - **Next task:** Review the verified feature; no push.
-- **Overall status:** Phases 1–28 complete; Phase 29 is complete on this branch.
-- **Verification:** Standalone print tests pass (3 tests); `mix precommit` passes (432 tests).
+- **Overall status:** Phases 1–30 complete on this worktree.
+- **Verification:** `mix assets.build` and `mix precommit` pass (441 tests).
 - **Merge commit:** `f14003b` — Phase 28 feature branch fast-forwarded into `main`.
 
 ## Assumptions Made
+
+- 2026-12-05 — Phase 30: User Config and resumes share the same profile fields
+  (email, full name, headline, phone, location, LinkedIn, GitHub, portfolio).
+  Resume title and body remain resume-only content, and custom print CSS remains
+  a user-level print setting rather than a per-resume field. A blank profile email
+  falls back to the account email when prefilling or bulk-updating resumes because
+  resume email is required. **Save and Update All Resumes** overwrites the shared
+  optional resume fields, clearing them when the profile value is blank, and
+  touches each resume's `updated_at`.
 
 - 2026-12-03 — Phase 28 adds sanitized Markdown display, owner-scoped reusable
   application/resume links, User Config defaults for new resumes, guarded
@@ -279,6 +288,22 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 ## Session Log
 
 Add one entry per session, newest first, in this format:
+
+### 2026-12-05
+
+- **Done:** Added a validated optional default email to User Config so its
+  profile fields match the resume form. New resumes prefill the shared values
+  from User Config, preferring the config email over the account email. Added
+  **Save** and **Save and Update All Resumes** actions; the latter applies the
+  shared fields to every owned resume in one transaction. Replaced resume-list
+  row navigation with accessible view and print icon actions, with print linking
+  directly to `/resumes/:id/print`.
+- **Verification:** Focused User Config and resume tests pass (61 tests);
+  `mix assets.build` and `mix precommit` pass (441 tests). Tests ran against a
+  dedicated `track_my_job_ex_test_opencode_f` database because the shared test
+  database already contained an `email` column in `user_configs` from another
+  worktree.
+- **Next:** Review the feature; no push.
 
 ### 2026-12-04
 

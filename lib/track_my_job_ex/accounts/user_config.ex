@@ -10,6 +10,7 @@ defmodule TrackMyJobEx.Accounts.UserConfig do
   @profile_fields ~w(full_name headline phone location linkedin_url github_url portfolio_url)a
 
   schema "user_configs" do
+    field :email, :string
     field :full_name, :string
     field :headline, :string
     field :phone, :string
@@ -25,16 +26,19 @@ defmodule TrackMyJobEx.Accounts.UserConfig do
   end
 
   def profile_fields, do: @profile_fields
+  def shared_fields, do: [:email | @profile_fields]
   def max_css_bytes, do: @max_css_bytes
 
   def changeset(user_config, attrs) do
     user_config
-    |> cast(attrs, @profile_fields ++ [:custom_css])
+    |> cast(attrs, @profile_fields ++ [:email, :custom_css])
     |> trim_text_fields()
+    |> validate_length(:email, max: 255)
     |> validate_length(:full_name, max: 255)
     |> validate_length(:headline, max: 255)
     |> validate_length(:phone, max: 50)
     |> validate_length(:location, max: 255)
+    |> validate_email()
     |> validate_profile_urls()
     |> validate_custom_css()
     |> unique_constraint(:user_id)
@@ -59,7 +63,14 @@ defmodule TrackMyJobEx.Accounts.UserConfig do
   def valid_custom_css?(_), do: false
 
   defp trim_text_fields(changeset) do
-    Enum.reduce(@profile_fields ++ [:custom_css], changeset, &trim_field/2)
+    Enum.reduce(@profile_fields ++ [:email, :custom_css], changeset, &trim_field/2)
+  end
+
+  defp validate_email(changeset) do
+    changeset
+    |> validate_format(:email, ~r/^[^@,;\s]+@[^@,;\s]+$/,
+      message: "must have the @ sign and no spaces"
+    )
   end
 
   defp validate_profile_urls(changeset) do

@@ -3,6 +3,8 @@ defmodule TrackMyJobEx.AccountsUserConfigTest do
 
   alias TrackMyJobEx.Accounts
   alias TrackMyJobEx.AccountsFixtures
+  alias TrackMyJobEx.Resumes
+  alias TrackMyJobEx.ResumesFixtures
   alias TrackMyJobEx.UserConfig
 
   setup do
@@ -41,6 +43,78 @@ defmodule TrackMyJobEx.AccountsUserConfigTest do
 
     assert {"must be an absolute http or https URL with a host", _} =
              changeset.errors[:github_url]
+  end
+
+  test "persists and validates the default email", %{scope: scope} do
+    assert {:ok, config} =
+             UserConfig.update_user_config(scope, %{email: " candidate@example.com "})
+
+    assert config.email == "candidate@example.com"
+
+    assert {:error, changeset} = UserConfig.update_user_config(scope, %{email: "not-an-email"})
+    assert changeset.errors[:email]
+  end
+
+  test "update_user_config_and_resumes/2 applies shared fields to every owned resume", %{
+    scope: scope
+  } do
+    first = ResumesFixtures.resume_fixture(scope, %{full_name: "Old One", phone: "111"})
+
+    second =
+      ResumesFixtures.resume_fixture(scope, %{
+        full_name: "Old Two",
+        phone: "222",
+        location: "Old location"
+      })
+
+    other_scope = AccountsFixtures.user_scope_fixture()
+
+    other =
+      ResumesFixtures.resume_fixture(other_scope, %{
+        full_name: "Other User",
+        email: "other@example.com"
+      })
+
+    assert {:ok, config} =
+             UserConfig.update_user_config_and_resumes(scope, %{
+               email: "default@example.com",
+               full_name: "Ada Lovelace",
+               headline: "Engineer",
+               phone: "555-0100",
+               location: "",
+               linkedin_url: "https://linkedin.example/ada",
+               custom_css: ".print-document { font-size: 10pt; }"
+             })
+
+    assert config.email == "default@example.com"
+    assert UserConfig.get_user_config(scope).full_name == "Ada Lovelace"
+    assert UserConfig.get_user_config(scope).custom_css == ".print-document { font-size: 10pt; }"
+
+    for resume <- [first, second] do
+      updated = Resumes.get_resume(scope, resume.id)
+      assert updated.email == "default@example.com"
+      assert updated.full_name == "Ada Lovelace"
+      assert updated.headline == "Engineer"
+      assert updated.phone == "555-0100"
+      assert updated.location == nil
+      assert updated.linkedin_url == "https://linkedin.example/ada"
+      assert updated.github_url == nil
+    end
+
+    untouched = Resumes.get_resume(other_scope, other.id)
+    assert untouched.full_name == "Other User"
+    assert untouched.email == "other@example.com"
+  end
+
+  test "update_user_config_and_resumes/2 falls back to the account email when blank", %{
+    scope: scope
+  } do
+    resume = ResumesFixtures.resume_fixture(scope, %{email: "custom@example.com"})
+
+    assert {:ok, _config} =
+             UserConfig.update_user_config_and_resumes(scope, %{email: "", full_name: "Ada"})
+
+    assert Resumes.get_resume(scope, resume.id).email == scope.user.email
   end
 
   test "rejects oversized CSS and external-resource loading", %{scope: scope} do
