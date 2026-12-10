@@ -32,12 +32,22 @@ defmodule Mix.Tasks.Postgres.ImportSqliteTest do
 
     start_supervised!({SQLiteSourceRepo, database: source_path, pool_size: 1})
 
-    Ecto.Migrator.run(
-      SQLiteSourceRepo,
-      Application.app_dir(:track_my_job_ex, "priv/repo/migrations"),
-      :up,
-      all: true
-    )
+    migrations =
+      Application.app_dir(:track_my_job_ex, "priv/repo/migrations")
+      |> Path.join("*.exs")
+      |> Path.wildcard()
+      |> Enum.map(fn file ->
+        [version, name] = file |> Path.basename(".exs") |> String.split("_", parts: 2)
+        module = Module.concat(TrackMyJobEx.Repo.Migrations, Macro.camelize(name))
+
+        # The test alias may have loaded these migrations for PostgreSQL already.
+        # Passing modules avoids recompiling them for the SQLite source database.
+        unless Code.ensure_loaded?(module), do: Code.require_file(file)
+
+        {String.to_integer(version), module}
+      end)
+
+    Ecto.Migrator.run(SQLiteSourceRepo, migrations, :up, all: true)
 
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     user = SQLiteSourceRepo.insert!(%User{email: "sqlite@example.com", hashed_password: "hash"})

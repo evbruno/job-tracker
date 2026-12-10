@@ -7,6 +7,11 @@ Update it before ending every session.
 
 ## Current State
 
+- **2026-12-10 CI warning cleanup:** The SQLite-import integration test now
+  reuses already-loaded migration modules when creating its source database,
+  avoiding migration module redefinition warnings during the CI test step.
+  `mix precommit` and `MIX_ENV=test mix coveralls` pass (442 tests) against
+  an isolated PostgreSQL test database.
 - **Current phase:** Phase 30 — User Config and Resume Field Sync.
 - **Current task group:** Shared profile fields, bulk resume sync, and resume-list actions implemented on this worktree.
 - **Next task:** Review the verified feature; no push.
