@@ -375,7 +375,9 @@ the profile with **Save** changes only the defaults and leaves existing resumes
 untouched. **Save and Update All Resumes** saves the profile and applies the
 shared values to every resume owned by the user in one transaction. Blank
 optional profile values clear the matching resume fields; because resume email
-is required, a blank profile email falls back to the account email.
+is required, a blank profile email falls back to the account email. Before this
+bulk action, a confirmation explains overwriting and blank-value clearing;
+Cancel leaves both the profile and resumes unchanged.
 
 Custom CSS applies only to the signed-in user's CV print view. It is limited to
 10,000 bytes and rejects external resource loading (including `@import`,
