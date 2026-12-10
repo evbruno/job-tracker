@@ -20,6 +20,9 @@ ownership section 4).
 - Work on one task at a time. Follow the Development Rules in `TASKS.md`.
 - Do not add features that are not in `PRODUCT.md`. Ask instead.
 - A task is done only when `mix precommit` passes.
+- After opening a pull request, check its CI status with `gh pr checks`. If any
+  check fails, investigate and fix the failure, push the fix, and verify that all
+  checks pass before handing off the PR.
 
 ## Multi-tenancy (never skip)
 

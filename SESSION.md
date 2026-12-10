@@ -280,6 +280,13 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 Add one entry per session, newest first, in this format:
 
+### 2026-12-10
+
+- **Done:** Reviewed PR #10; both GitHub Actions check runs pass (Format, Credo,
+  and ExUnit). Added an AGENTS.md workflow rule to inspect PR checks and address
+  failures before handoff.
+- **Next:** Push the rule to PR #10 and verify its updated checks.
+
 ### 2026-12-04
 
 - **Done:** Committed Phase 30 as `1867d57` and added
