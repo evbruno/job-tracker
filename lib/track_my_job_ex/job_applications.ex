@@ -794,6 +794,7 @@ defmodule TrackMyJobEx.JobApplications do
       where:
         application.user_id == ^scope.user.id and
           not is_nil(field(application, ^field)),
+      order_by: [asc: application.inserted_at, asc: application.id],
       select: field(application, ^field)
     )
     |> Repo.all()

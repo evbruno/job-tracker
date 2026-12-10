@@ -284,6 +284,17 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 ## Session Log
 
+### 2026-12-10
+
+- **Done:** Reviewed PR #12. Both GitHub CI check runs passed, and the PR was
+  mergeable. Added an `AGENTS.md` rule to inspect PR checks and resolve any
+  failures before reporting completion. Made company/recruiter suggestion
+  casing deterministic by ordering applications by creation time and id before
+  de-duplicating case-insensitively.
+- **Verification:** `mix precommit` passes (434 tests); the focused suggestion
+  test passes after the ordering fix.
+- **Next:** Commit and push the rule and deterministic ordering fix; verify CI.
+
 ### 2026-12-04
 
 - **Done:** Added save-only and Save and Update All Resumes actions to User
