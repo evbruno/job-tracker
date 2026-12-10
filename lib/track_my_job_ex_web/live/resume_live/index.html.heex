@@ -56,7 +56,7 @@
         <time
           id={"#{dom_id}-updated-at"}
           datetime={DateTime.to_iso8601(resume.updated_at)}
-          class="shrink-0 font-mono text-xs tabular-nums text-ink-muted md:w-32"
+          class="w-full shrink-0 whitespace-nowrap font-mono text-xs tabular-nums text-ink-muted md:w-40"
         >
           {Formatters.format_utc_datetime(resume.updated_at)}
         </time>

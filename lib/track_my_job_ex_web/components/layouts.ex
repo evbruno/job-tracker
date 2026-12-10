@@ -55,16 +55,18 @@ defmodule TrackMyJobExWeb.Layouts do
             :if={@current_scope && @current_scope.user}
             id="main-nav"
             aria-label="Main navigation"
-            class="order-last w-full overflow-x-auto sm:order-none sm:w-auto"
+            class="order-last w-full sm:order-none sm:w-auto"
           >
-            <ul class="flex items-center gap-5 whitespace-nowrap text-sm">
+            <ul class="flex items-center gap-4 whitespace-nowrap text-sm sm:gap-5">
               <li>
                 <.link
                   navigate={~p"/"}
                   class={["inline-flex items-center gap-1.5", nav_link(@active == :dashboard)]}
+                  aria-label="Dashboard"
                   aria-current={@active == :dashboard && "page"}
                 >
-                  <.icon name="hero-squares-2x2" class="size-4" /> Dashboard
+                  <.icon name="hero-squares-2x2" class="size-5 sm:size-4" />
+                  <span class="hidden sm:inline">Dashboard</span>
                 </.link>
               </li>
               <li>
@@ -72,9 +74,11 @@ defmodule TrackMyJobExWeb.Layouts do
                   navigate={~p"/applications"}
                   id="nav-applications"
                   class={["inline-flex items-center gap-1.5", nav_link(@active == :applications)]}
+                  aria-label="Applications"
                   aria-current={@active == :applications && "page"}
                 >
-                  <.icon name="hero-briefcase" class="size-4" /> Applications
+                  <.icon name="hero-briefcase" class="size-5 sm:size-4" />
+                  <span class="hidden sm:inline">Applications</span>
                 </.link>
               </li>
               <li>
@@ -82,9 +86,11 @@ defmodule TrackMyJobExWeb.Layouts do
                   navigate={~p"/resumes"}
                   id="nav-resumes"
                   class={["inline-flex items-center gap-1.5", nav_link(@active == :resumes)]}
+                  aria-label="Resumes"
                   aria-current={@active == :resumes && "page"}
                 >
-                  <.icon name="hero-document-text" class="size-4" /> Resumes
+                  <.icon name="hero-document-text" class="size-5 sm:size-4" />
+                  <span class="hidden sm:inline">Resumes</span>
                 </.link>
               </li>
               <li>
@@ -92,9 +98,11 @@ defmodule TrackMyJobExWeb.Layouts do
                   navigate={~p"/tags"}
                   id="nav-tags"
                   class={["inline-flex items-center gap-1.5", nav_link(@active == :tags)]}
+                  aria-label="Tags"
                   aria-current={@active == :tags && "page"}
                 >
-                  <.icon name="hero-tag" class="size-4" /> Tags
+                  <.icon name="hero-tag" class="size-5 sm:size-4" />
+                  <span class="hidden sm:inline">Tags</span>
                 </.link>
               </li>
               <li>
@@ -102,9 +110,11 @@ defmodule TrackMyJobExWeb.Layouts do
                   navigate={~p"/mcp-tokens"}
                   id="nav-mcp-tokens"
                   class={["inline-flex items-center gap-1.5", nav_link(@active == :mcp_tokens)]}
+                  aria-label="MCP"
                   aria-current={@active == :mcp_tokens && "page"}
                 >
-                  <.icon name="hero-key" class="size-4" /> MCP
+                  <.icon name="hero-key" class="size-5 sm:size-4" />
+                  <span class="hidden sm:inline">MCP</span>
                 </.link>
               </li>
               <li>
@@ -112,9 +122,11 @@ defmodule TrackMyJobExWeb.Layouts do
                   navigate={~p"/user-config"}
                   id="nav-user-config"
                   class={["inline-flex items-center gap-1.5", nav_link(@active == :user_config)]}
+                  aria-label="User Config"
                   aria-current={@active == :user_config && "page"}
                 >
-                  <.icon name="hero-cog-6-tooth" class="size-4" /> User Config
+                  <.icon name="hero-cog-6-tooth" class="size-5 sm:size-4" />
+                  <span class="hidden sm:inline">User Config</span>
                 </.link>
               </li>
               <li :if={@current_scope.user.is_admin}>
@@ -122,9 +134,11 @@ defmodule TrackMyJobExWeb.Layouts do
                   navigate={~p"/admin"}
                   id="nav-admin"
                   class={["inline-flex items-center gap-1.5", nav_link(@active == :admin)]}
+                  aria-label="Admin"
                   aria-current={@active == :admin && "page"}
                 >
-                  <.icon name="hero-shield-check" class="size-4" /> Admin
+                  <.icon name="hero-shield-check" class="size-5 sm:size-4" />
+                  <span class="hidden sm:inline">Admin</span>
                 </.link>
               </li>
             </ul>
