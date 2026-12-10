@@ -292,8 +292,9 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
   casing deterministic by ordering applications by creation time and id before
   de-duplicating case-insensitively.
 - **Verification:** `mix precommit` passes (434 tests); the focused suggestion
-  test passes after the ordering fix.
-- **Next:** Commit and push the rule and deterministic ordering fix; verify CI.
+  test passes after the ordering fix. Both GitHub CI checks pass on the pushed
+  PR update.
+- **Next:** Await PR review.
 
 ### 2026-12-04
 
