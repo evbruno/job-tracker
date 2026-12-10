@@ -101,4 +101,19 @@
       </button>
     </div>
   </.form>
+
+  <.confirm_modal
+    :if={@pending_update_all}
+    id="update-all-resumes-modal"
+    title="Update all resumes?"
+    confirm_label="Save and update all resumes"
+    confirm_event="confirm_update_all"
+    cancel_event="cancel_update_all"
+  >
+    <p>
+      This saves your User Config and overwrites the shared profile fields on every resume you own.
+      Blank values clear optional resume fields; a blank email uses your account email instead.
+      Cancel leaves both your User Config and resumes unchanged.
+    </p>
+  </.confirm_modal>
 </Layouts.app>

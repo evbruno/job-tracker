@@ -55,8 +55,9 @@ defmodule TrackMyJobExWeb.ResumeForm do
         <section class="rounded border border-rule bg-surface">
           <div class="border-b border-rule px-4 py-3">
             <h2 class="text-sm font-semibold text-ink">Contact</h2>
-            <p class="mt-0.5 text-xs text-ink-muted">
-              The email starts as your account email and can be changed for this version.
+            <p id="resume-email-help" class="mt-0.5 text-xs text-ink-muted">
+              The email starts from User Config when set, otherwise from your account email.
+              You can change it for this version.
             </p>
           </div>
           <div class="grid gap-4 px-4 py-4 sm:grid-cols-2">

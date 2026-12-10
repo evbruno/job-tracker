@@ -19,6 +19,8 @@
 - [x] Apply the shared profile values to every owned resume in one transaction.
 - [x] Replace resume-list row navigation with view and print icon actions.
 - [x] Add context, LiveView, and cross-user isolation coverage.
+- [x] Confirm bulk overwrites before saving; Cancel leaves both config and resumes unchanged.
+- [x] Explain User Config precedence and account fallback in the new-resume email hint.
 - [x] Update product and session documentation.
 - [x] Run `mix precommit`.
 
@@ -29,8 +31,9 @@
 - New resumes prefill the shared values from User Config and remain editable.
 - **Save** saves the defaults without touching existing resumes.
 - **Save and Update All Resumes** saves and applies the shared values to every
-  resume owned by the user; blank values clear optional resume fields and a blank
-  email falls back to the account email.
+  resume owned by the user only after explicit confirmation; Cancel saves nothing.
+  Blank values clear optional resume fields and a blank email falls back to the
+  account email.
 - Another user's resumes are never updated.
 - The resume list offers separate view and print icon actions instead of making
   the whole row navigate.
@@ -40,7 +43,9 @@
 email and shares the same profile fields as resumes. New resumes prefill those
 values, preferring the User Config email over the account email. The User Config
 page has **Save** (defaults only) and **Save and Update All Resumes** (defaults
-plus every owned resume in one transaction). Resume rows no longer navigate as a
+plus every owned resume in one transaction, after a confirmation that describes
+overwrites and blank clearing). Cancel leaves both unchanged. The new-resume
+email hint explains User Config precedence and account fallback. Resume rows no longer navigate as a
 whole; each row has accessible view and print icon actions, with print linking
 directly to `/resumes/:id/print`.
 

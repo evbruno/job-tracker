@@ -2,7 +2,7 @@ defmodule TrackMyJobExWeb.ResumeLive.New do
   @moduledoc """
   Creates a new resume owned by the current user.
 
-  The email is prefilled from the signed-in user's account and remains editable.
+  The email is prefilled from User Config or the account and remains editable.
   """
 
   use TrackMyJobExWeb, :live_view

@@ -289,6 +289,16 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 Add one entry per session, newest first, in this format:
 
+### 2026-12-10
+
+- **Done:** Addressed PR #11 feedback locally: bulk User Config saves now
+  require confirmation explaining overwrite and blank-clearing behavior;
+  Cancel saves neither config nor resumes. Clarified the new-resume email
+  fallback hint and added confirm/cancel LiveView coverage.
+- **Verification:** Focused LiveView tests pass (25 tests); `mix precommit`
+  passes (442 tests) against the dedicated OPENCODE_F test database.
+- **Next:** Review the local commit; do not push.
+
 ### 2026-12-05
 
 - **Done:** Added a validated optional default email to User Config so its

@@ -113,6 +113,8 @@ defmodule TrackMyJobExWeb.ResumeLiveTest do
       assert has_element?(view, "#resume-new-tags")
       assert has_element?(view, "#resume-form-submit")
       assert has_element?(view, ~s(#resume_email[value="#{user.email}"]))
+      assert has_element?(view, "#resume-email-help", "User Config when set")
+      assert has_element?(view, "#resume-email-help", "otherwise from your account email")
     end
 
     test "creates a resume with selected and inline tags", %{conn: conn} do

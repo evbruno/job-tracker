@@ -20,6 +20,10 @@ ownership section 4).
 - Work on one task at a time. Follow the Development Rules in `TASKS.md`.
 - Do not add features that are not in `PRODUCT.md`. Ask instead.
 - A task is done only when `mix precommit` passes.
+- After opening or updating a pull request, verify every GitHub check passes
+  before reporting it ready. Run `gh pr checks <number>`; when a check fails,
+  fix the cause in a new commit and re-run until all checks are green. Never
+  leave a pull request with failing checks.
 
 ## Multi-tenancy (never skip)
 
@@ -75,7 +79,8 @@ ownership section 4).
 - Before committing, run `mix precommit` (compile with warnings as errors, unused
   dependency check, formatting, `mix credo --strict`, and the test suite). Commit
   one verified task group at a time using `Phase N.M: <description>`. Never push,
-  amend, or rewrite history; fix problems in a new commit.
+  amend, or rewrite history unless the user explicitly asks you to open or update
+  a pull request; fix problems in a new commit.
 
 ---
 
