@@ -2,16 +2,73 @@
 
 ## Current Project Status
 
-**Current phase:** Phase 28 — CV Markdown, Application Materials, and User Config
+**Current phase:** Phase 30 — User Config and Resume Field Sync
 
-**Overall status:** Phases 1–28 complete on this branch.
+**Overall status:** Phases 1–30 complete on this worktree.
 
-**Current milestone:** Phase 28 — CV Markdown, Application Materials, and User Config.
-
-**Current task group:** Phase 28 merged into PostgreSQL `main`.
+**Current milestone:** Phase 30 — User Config and Resume Field Sync.
+**Current task group:** Phase 30 — User Config and Resume Field Sync.
 
 ---
 
+## Phase 30 — User Config and Resume Field Sync
+
+- [x] Add the shared email field to User Config and validate it.
+- [x] Prefill new resumes with every shared User Config field, including email.
+- [x] Add **Save** and **Save and Update All Resumes** actions to User Config.
+- [x] Apply the shared profile values to every owned resume in one transaction.
+- [x] Replace resume-list row navigation with view and print icon actions.
+- [x] Add context, LiveView, and cross-user isolation coverage.
+- [x] Update product and session documentation.
+- [x] Run `mix precommit`.
+
+**Acceptance criteria:**
+
+- User Config and the resume form expose the same shared profile fields: email,
+  full name, headline, phone, location, LinkedIn, GitHub, and portfolio.
+- New resumes prefill the shared values from User Config and remain editable.
+- **Save** saves the defaults without touching existing resumes.
+- **Save and Update All Resumes** saves and applies the shared values to every
+  resume owned by the user; blank values clear optional resume fields and a blank
+  email falls back to the account email.
+- Another user's resumes are never updated.
+- The resume list offers separate view and print icon actions instead of making
+  the whole row navigate.
+- `mix precommit` passes.
+
+**Completion notes:** User Config now stores and validates an optional default
+email and shares the same profile fields as resumes. New resumes prefill those
+values, preferring the User Config email over the account email. The User Config
+page has **Save** (defaults only) and **Save and Update All Resumes** (defaults
+plus every owned resume in one transaction). Resume rows no longer navigate as a
+whole; each row has accessible view and print icon actions, with print linking
+directly to `/resumes/:id/print`.
+
+---
+
+## Phase 29 — Standalone CV Printing
+
+- [x] Add an authenticated standalone resume print page accessible from resume details.
+- [x] Render only that resume, with its sanitized Markdown, contact details, and links.
+- [x] Apply the user's saved custom print CSS and browser Print / Save as PDF action.
+- [x] Add route authorization, ownership-isolation, and rendering coverage.
+- [x] Update product and session documentation.
+- [x] Run `mix precommit`.
+
+**Acceptance criteria:**
+
+- A user can print any owned resume without linking it to an application.
+- The standalone view contains no application heading or cover letter.
+- The view uses the same owner-scoped CSS configuration and browser print flow.
+- Anonymous users are redirected to login; another user's resume behaves as not found.
+- `mix precommit` passes.
+
+**Completion notes:** Added an authenticated `/resumes/:id/print` view and a
+**Print CV** action on resume details. It renders only the selected owner's
+resume, applies their saved safe print CSS, and invokes browser Print / Save as
+PDF. The focused standalone-print tests and `mix precommit` pass (432 tests).
+
+---
 ## Phase 27 — PostgreSQL Migration
 
 - [x] Switch app/dev/test/release Repo configuration to PostgreSQL.

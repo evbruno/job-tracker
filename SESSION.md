@@ -7,20 +7,32 @@ Update it before ending every session.
 
 ## Current State
 
-- **Current phase:** Phase 28 — CV Markdown, Application Materials, and User Config.
-- **Current task group:** Phase 28 merged into PostgreSQL `main`.
-- **Next task:** Review the merged work; deployment and release remain separate.
-- **Overall status:** Phases 1–28 complete on `main`.
-- **Verification:** PostgreSQL migrations and full `mix precommit` pass (429 tests).
+- **Current phase:** Phase 30 — User Config and Resume Field Sync.
+- **Current task group:** Shared profile fields, bulk resume sync, and resume-list actions implemented on this worktree.
+- **Next task:** Review the verified feature; no push.
+- **Overall status:** Phases 1–30 complete on this worktree.
+- **Verification:** `mix assets.build` and `mix precommit` pass (441 tests).
 - **Merge commit:** `f14003b` — Phase 28 feature branch fast-forwarded into `main`.
 
 ## Assumptions Made
+
+- 2026-12-05 — Phase 30: User Config and resumes share the same profile fields
+  (email, full name, headline, phone, location, LinkedIn, GitHub, portfolio).
+  Resume title and body remain resume-only content, and custom print CSS remains
+  a user-level print setting rather than a per-resume field. A blank profile email
+  falls back to the account email when prefilling or bulk-updating resumes because
+  resume email is required. **Save and Update All Resumes** overwrites the shared
+  optional resume fields, clearing them when the profile value is blank, and
+  touches each resume's `updated_at`.
 
 - 2026-12-03 — Phase 28 adds sanitized Markdown display, owner-scoped reusable
   application/resume links, User Config defaults for new resumes, guarded
   user-scoped custom print CSS, and browser Print / Save as PDF. The print view
   includes documents only, without an application/company heading. MCP returns
   stored Markdown source and field descriptions identify it as Markdown, not HTML.
+- 2026-12-04 — Standalone CV printing is available from each resume's detail
+  page at `/resumes/:id/print`; it renders only that owner-scoped resume, uses
+  their saved custom print CSS, and invokes browser Print / Save as PDF.
 
 - 2026-12-02 — PostgreSQL replaces SQLite for application runtime, development,
   and tests. Existing versioned migrations are retained and translated instead
@@ -277,7 +289,29 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 Add one entry per session, newest first, in this format:
 
+### 2026-12-05
+
+- **Done:** Added a validated optional default email to User Config so its
+  profile fields match the resume form. New resumes prefill the shared values
+  from User Config, preferring the config email over the account email. Added
+  **Save** and **Save and Update All Resumes** actions; the latter applies the
+  shared fields to every owned resume in one transaction. Replaced resume-list
+  row navigation with accessible view and print icon actions, with print linking
+  directly to `/resumes/:id/print`.
+- **Verification:** Focused User Config and resume tests pass (61 tests);
+  `mix assets.build` and `mix precommit` pass (441 tests). Tests ran against a
+  dedicated `track_my_job_ex_test_opencode_f` database because the shared test
+  database already contained an `email` column in `user_configs` from another
+  worktree.
+- **Next:** Review the feature; no push.
+
 ### 2026-12-04
+
+- **Done:** Set the default print font to Verdana/Geneva/sans-serif and the
+  page size to A4 with 16 mm margins. Kept the resume contact links together
+  on one line.
+- **Verification:** `mix assets.build` and `mix precommit` pass (433 tests).
+- **Next:** Remove the standalone-CV feature worktree; no push.
 
 - **Done:** Added `make start-staging-server`, which runs Phoenix under IEx
   with the local `jobtracker-staging` database URL.
@@ -296,6 +330,15 @@ Add one entry per session, newest first, in this format:
   40 applications); `mix precommit` passed with 429 tests. An earlier run had
   one flaky company-suggestion assertion; the rerun passed without changes.
 - **Next:** Review the local fix commit; no push was performed.
+- **Done:** Implemented an authenticated standalone CV print view at
+  `/resumes/:id/print` and a **Print CV** action on resume details. It renders a
+  single scoped resume with saved print CSS. The print header omits the resume
+  title, enlarges the headline, and puts email and available profile links on
+  one line; phone and location remain separate.
+- **Verification:** `mix test test/track_my_job_ex_web/live/resume_print_live_test.exs`
+  passes (3 tests); `mix precommit` passes (433 tests).
+- **Commit:** `e7feb29236` — `Phase 29.1: Add standalone CV printing`.
+- **Next:** Review the feature. No push.
 
 ### 2026-12-03
 

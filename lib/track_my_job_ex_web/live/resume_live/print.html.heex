@@ -1,0 +1,86 @@
+<Layouts.app
+  flash={@flash}
+  current_scope={@current_scope}
+  active={:resumes}
+  print={true}
+>
+  <div class="print-controls mb-4 flex items-center justify-between">
+    <.link
+      navigate={~p"/resumes/#{@resume.id}"}
+      id="back-to-resume"
+      class="text-sm text-brand hover:underline"
+    >
+      Back to resume
+    </.link>
+    <button
+      type="button"
+      id="print-resume-button"
+      phx-hook=".PrintResume"
+      phx-click="print"
+      class="btn btn-primary btn-sm"
+    >
+      Print / Save as PDF
+    </button>
+  </div>
+
+  <article id="print-resume" class="print-document">
+    <header class="mb-5 border-b border-rule pb-4">
+      <p :if={@resume.full_name} class="text-lg font-medium text-ink">
+        {@resume.full_name}
+      </p>
+      <p
+        :if={@resume.headline}
+        id="print-resume-headline"
+        class="mt-1 text-xl font-semibold text-ink"
+      >
+        {@resume.headline}
+      </p>
+      <p id="print-resume-contact" class="mt-2 text-sm text-ink-muted">
+        <a href={"mailto:#{@resume.email}"} class="break-all text-ink underline">
+          {@resume.email}
+        </a>
+        <span :if={url = TrackMyJobExWeb.Formatters.safe_http_url(@resume.linkedin_url)}>
+          |
+          <a href={url} class="break-all text-ink underline">
+            {String.replace(url, ~r/^https?:\/\//i, "")}
+          </a>
+        </span>
+        <span :if={url = TrackMyJobExWeb.Formatters.safe_http_url(@resume.github_url)}>
+          |
+          <a href={url} class="break-all text-ink underline">
+            {String.replace(url, ~r/^https?:\/\//i, "")}
+          </a>
+        </span>
+        <span :if={url = TrackMyJobExWeb.Formatters.safe_http_url(@resume.portfolio_url)}>
+          |
+          <a href={url} class="break-all text-ink underline">
+            {String.replace(url, ~r/^https?:\/\//i, "")}
+          </a>
+        </span>
+      </p>
+      <p
+        :if={@resume.phone || @resume.location}
+        id="print-resume-contact-details"
+        class="mt-1 flex flex-wrap gap-x-3 text-sm text-ink-muted"
+      >
+        <span :if={@resume.phone}>{@resume.phone}</span>
+        <span :if={@resume.location}>{@resume.location}</span>
+      </p>
+    </header>
+    <div id="print-resume-body" class="markdown-content break-words text-sm text-ink">
+      {TrackMyJobExWeb.Markdown.render(@resume.body)}
+    </div>
+  </article>
+
+  <style :if={@custom_css} id="custom-print-css">
+    <%= Phoenix.HTML.raw(@custom_css) %>
+  </style>
+
+  <script :type={Phoenix.LiveView.ColocatedHook} name=".PrintResume">
+    export default {
+      mounted() {
+        this.handleEvent("print_resume", () => window.print())
+      }
+    }
+  </script>
+</Layouts.app>

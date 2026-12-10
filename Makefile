@@ -79,6 +79,28 @@ start-staging-server: ## Start Phoenix in IEx using the local staging database
 	PORT=$(PORT) DATABASE_URL='postgres://postgres:postgres@127.0.0.1:5432/jobtracker-staging' \
 		iex -S mix phx.server
 
+# Current git branch, with `/` replaced so it is a valid database name.
+BRANCH_NAME   := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null | tr '/' '-' || echo unknown)
+BRANCH_DB     ?= jobtracker-dev-$(BRANCH_NAME)
+BRANCH_DB_URL ?= postgres://postgres:postgres@127.0.0.1:5432/$(BRANCH_DB)
+PG_SERVER_URL ?= postgres://postgres:postgres@127.0.0.1:5432/postgres
+
+.PHONY: db-create-branch
+db-create-branch: ## Create jobtracker-dev-<current branch> and migrate it
+	@psql "$(PG_SERVER_URL)" -tAc \
+		"SELECT 1 FROM pg_database WHERE datname = '$(BRANCH_DB)'" | grep -q 1 || \
+		psql "$(PG_SERVER_URL)" -c 'CREATE DATABASE "$(BRANCH_DB)"'
+	DATABASE_URL="$(BRANCH_DB_URL)" mix ecto.migrate
+
+.PHONY: seed-branch
+seed-branch: ## Seed the branch database (DEMO_SEED_PASSWORD seeds non-interactively)
+	DATABASE_URL="$(BRANCH_DB_URL)" DEMO_SEED_PASSWORD="$(DEMO_SEED_PASSWORD)" \
+		mix run priv/repo/seeds.exs
+
+.PHONY: start-branch-server
+start-branch-server: ## Start Phoenix in IEx on :$(PORT) using the branch database
+	PORT=$(PORT) DATABASE_URL="$(BRANCH_DB_URL)" iex -S mix phx.server
+
 # ---------------------------------------------------------------------------
 # Docker
 # ---------------------------------------------------------------------------

@@ -55,6 +55,26 @@ defmodule TrackMyJobExWeb.ResumeLiveTest do
       assert has_element?(view, "#resumes-#{resume.id}-tag-#{tag.id}", "Elixir")
     end
 
+    test "offers view and print actions instead of a row link", %{conn: conn} do
+      user = user_fixture()
+      resume = resume_fixture(Scope.for_user(user), %{title: "Action row"})
+
+      {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/resumes")
+
+      assert has_element?(
+               view,
+               "#resumes-#{resume.id}-view[href='/resumes/#{resume.id}']"
+             )
+
+      assert has_element?(
+               view,
+               "#resumes-#{resume.id}-print[href='/resumes/#{resume.id}/print']"
+             )
+
+      refute has_element?(view, "#resumes-#{resume.id}-link")
+      refute has_element?(view, "#resumes-#{resume.id}-title a")
+    end
+
     test "renders an empty state", %{conn: conn} do
       user = user_fixture()
 

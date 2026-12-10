@@ -280,7 +280,8 @@
 
 @media print {
   @page {
-    margin: 0.65in;
+    size: A4;
+    margin: 16mm;
   }
 
   .print-layout {
@@ -305,7 +306,7 @@
 
   .print-document {
     color: #000;
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: Verdana, Geneva, sans-serif;
     font-size: 11pt;
     line-height: 1.45;
   }
