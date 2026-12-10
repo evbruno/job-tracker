@@ -250,6 +250,12 @@ Controllers automatically have the `current_scope` available if they use the `:b
    - Instead of sleeping to synchronize before the next call, **always** use `_ = :sys.get_state/1` to ensure the process has handled prior messages
 <!-- phoenix:elixir-end -->
 
+### Tidewave guidelines
+
+- Always use Tidewave's tools for evaluating code, querying the database, etc.
+- Use `get_docs` to access documentation and the `get_source_location` tool to find module/function definitions
+- Before using a function from Phoenix, LiveView, Ecto or any other dependency, read its docs with `get_docs`: they match the exact versions in this project
+
 <!-- phoenix:phoenix-start -->
 ## Phoenix guidelines
 

@@ -46,6 +46,7 @@ defmodule TrackMyJobEx.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
+      {:tidewave, "~> 0.9", only: [:dev]},
       {:bcrypt_elixir, "~> 3.0"},
       {:mdex, "~> 0.15.0"},
       {:phoenix, "~> 1.8.16"},
