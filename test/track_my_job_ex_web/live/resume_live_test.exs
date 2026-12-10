@@ -40,6 +40,7 @@ defmodule TrackMyJobExWeb.ResumeLiveTest do
                "resumes-#{second.id}",
                "resumes-#{first.id}"
              ]
+
       assert has_element?(view, "#resumes-#{second.id}-view[href='/resumes/#{second.id}']")
       assert has_element?(view, "#resumes-#{second.id}-print[href='/resumes/#{second.id}/print']")
     end

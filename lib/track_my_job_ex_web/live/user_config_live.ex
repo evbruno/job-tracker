@@ -49,6 +49,7 @@ defmodule TrackMyJobExWeb.UserConfigLive do
         {:noreply, assign(socket, :form, to_form(changeset))}
     end
   end
+
   defp save_config(params, socket, update_resumes?) do
     result =
       if update_resumes? do

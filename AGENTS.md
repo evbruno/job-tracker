@@ -20,6 +20,9 @@ ownership section 4).
 - Work on one task at a time. Follow the Development Rules in `TASKS.md`.
 - Do not add features that are not in `PRODUCT.md`. Ask instead.
 - A task is done only when `mix precommit` passes.
+- Before finishing a PR task, check every GitHub check on the PR. Fix failures,
+  rerun the relevant local checks, and update the PR until its checks pass.
+
 
 ## Multi-tenancy (never skip)
 

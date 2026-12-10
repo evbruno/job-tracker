@@ -280,6 +280,15 @@ None. If this file and PRODUCT.md conflict, PRODUCT.md wins; list the conflict h
 
 Add one entry per session, newest first, in this format:
 
+### 2026-12-10
+
+- **Done:** Fixed PR #13's CI formatting failures and added an agent rule to
+  inspect PR checks, fix failures, and rerun checks before completion.
+- **Verification:** `mix precommit` passes (434 tests); GitHub Actions rerun
+  pending on the pushed fix.
+- **Next:** Confirm PR #13 checks are green.
+
+
 
 ### 2026-12-04
 
