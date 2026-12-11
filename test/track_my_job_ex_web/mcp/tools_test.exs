@@ -7,6 +7,7 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
   alias TrackMyJobEx.JobApplicationsFixtures
   alias TrackMyJobEx.ResumesFixtures
   alias TrackMyJobEx.TagsFixtures
+  alias TrackMyJobEx.UserConfig
   alias TrackMyJobExWeb.MCP.Router
 
   setup do
@@ -319,8 +320,94 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
       result = call_tool(session, :account_get, %{})
 
       assert not failed?(result)
-      assert result.structuredContent["id"] == scope.user.id
+
+      assert result.structuredContent == %{
+               "id" => scope.user.id,
+               "email" => scope.user.email,
+               "full_name" => nil,
+               "headline" => nil,
+               "phone" => nil,
+               "location" => nil,
+               "linkedin_url" => nil,
+               "github_url" => nil,
+               "portfolio_url" => nil
+             }
+    end
+
+    test "account_get returns saved profile fields and config email", %{
+      session: session,
+      scope: scope
+    } do
+      attrs = %{
+        email: "profile@example.com",
+        full_name: "Alex Candidate",
+        headline: "Staff Engineer",
+        phone: "+1 555 0100",
+        location: "Remote",
+        linkedin_url: "https://linkedin.com/in/alex",
+        github_url: "https://github.com/alex",
+        portfolio_url: "https://alex.example.com",
+        custom_css: "body { color: black; }"
+      }
+
+      assert {:ok, _config} = UserConfig.update_user_config(scope, attrs)
+
+      result = call_tool(session, :account_get, %{})
+
+      assert not failed?(result)
+
+      assert result.structuredContent == %{
+               "id" => scope.user.id,
+               "email" => attrs.email,
+               "full_name" => attrs.full_name,
+               "headline" => attrs.headline,
+               "phone" => attrs.phone,
+               "location" => attrs.location,
+               "linkedin_url" => attrs.linkedin_url,
+               "github_url" => attrs.github_url,
+               "portfolio_url" => attrs.portfolio_url
+             }
+    end
+
+    test "account_get keeps account email when saved config email is blank", %{
+      session: session,
+      scope: scope
+    } do
+      assert {:ok, _config} =
+               UserConfig.update_user_config(scope, %{email: " ", headline: "Engineer"})
+
+      result = call_tool(session, :account_get, %{})
       assert result.structuredContent["email"] == scope.user.email
+      assert result.structuredContent["headline"] == "Engineer"
+    end
+
+    test "account_get only returns the current session's profile", %{
+      session: session,
+      scope: scope,
+      other_scope: other_scope
+    } do
+      assert {:ok, _config} =
+               UserConfig.update_user_config(scope, %{headline: "My headline"})
+
+      assert {:ok, _config} =
+               UserConfig.update_user_config(other_scope, %{
+                 email: "private@example.com",
+                 headline: "Private headline",
+                 phone: "555-9999"
+               })
+
+      other_session = Phantom.Test.build_session(Router, assigns: %{scope: other_scope})
+      mine = call_tool(session, :account_get, %{}).structuredContent
+      theirs = call_tool(other_session, :account_get, %{}).structuredContent
+
+      assert mine["id"] == scope.user.id
+      assert mine["email"] == scope.user.email
+      assert mine["headline"] == "My headline"
+      assert mine["phone"] == nil
+      assert theirs["id"] == other_scope.user.id
+      assert theirs["email"] == "private@example.com"
+      assert theirs["headline"] == "Private headline"
+      assert theirs["phone"] == "555-9999"
     end
 
     test "tags_list and statuses_list", %{session: session, scope: scope} do

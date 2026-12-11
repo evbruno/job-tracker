@@ -7,12 +7,11 @@ specification. `SESSION.md` records the current handoff.
 
 ## Current status
 
-- **Last completed feature:** Phase 30 — User Config and Resume Field Sync.
-- **Next task:** Review the verified Phase 30 changes and any open PR feedback;
-  do not start a new feature without an agreed scope. Verify the branch, working
-  tree, and PR/check state before reporting readiness.
-- **Verification at last handoff:** `mix precommit` passed with 442 tests on an
-  isolated PostgreSQL test database (2026-12-10). Re-run after any change.
+- **Completed task:** Phase 31 — extended the existing MCP `account_get` tool with
+  owner-scoped User Config profile fields, effective email fallback, and
+  cross-user tests. No second tool or print CSS exposure.
+- **Verification:** `mix precommit` passed with 445 tests on an isolated
+  PostgreSQL test database (2026-12-11).
 
 ## Phase 30 — acceptance record
 
@@ -40,6 +39,7 @@ specification. `SESSION.md` records the current handoff.
 - Phase 28: Markdown, application materials, and User Config.
 - Phase 29: standalone resume printing.
 - Phase 30: User Config shared email, bulk resume sync, and resume-list actions.
+- Phase 31: MCP `account_get` returns the authenticated user's shared profile.
 
 ## Development rules
 
