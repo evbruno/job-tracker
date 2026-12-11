@@ -12,6 +12,8 @@ specification. `SESSION.md` records the current handoff.
   cross-user tests. No second tool or print CSS exposure.
 - **Verification:** `mix precommit` passed with 445 tests on an isolated
   PostgreSQL test database (2026-12-11).
+- **Review:** PR #17 is open from `phase-31-account-get-profile-pr` to `main`,
+  excluding the unrelated local navigation commit.
 
 ## Phase 30 — acceptance record
 

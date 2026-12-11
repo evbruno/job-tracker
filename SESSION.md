@@ -6,14 +6,16 @@ to `PRODUCT.md` or the relevant `docs/product/` specification.
 
 ## State (2026-12-11)
 
-- **Branch:** `phase-31-account-get-profile` (based on local `main`, which was
-  one commit ahead of `origin/main` at start).
+- **Branch:** `phase-31-account-get-profile-pr` (based on `origin/main`; the
+  earlier local navigation commit was kept out of this branch).
 - **Completed feature:** Phase 31 — existing MCP `account_get` returns ID,
   effective email, and all shared User Config profile fields; unset fields
   return null. Print CSS remains excluded.
 - **Verification:** `mix precommit` passed (445 tests) with isolated PostgreSQL
   database `track_my_job_ex_test_account_profile`.
-- **Next action:** Review the local commit. No push or deployment was requested.
+- **Pull request:** [#17](https://github.com/evbruno/job-tracker/pull/17).
+  CI passed after opening the PR; recheck after further updates.
+- **Next action:** Review PR #17. Do not deploy without authorization.
 
 ## Active blockers / decisions
 
