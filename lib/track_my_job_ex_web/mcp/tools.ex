@@ -14,9 +14,11 @@ defmodule TrackMyJobExWeb.MCP.Tools do
   import Phantom.Tool, only: [error: 1, text: 1]
 
   alias TrackMyJobEx.Accounts.Scope
+  alias TrackMyJobEx.Accounts.UserConfig, as: UserConfigSchema
   alias TrackMyJobEx.JobApplications
   alias TrackMyJobEx.Resumes
   alias TrackMyJobEx.Tags
+  alias TrackMyJobEx.UserConfig
   alias TrackMyJobExWeb.MCP.Serializer
 
   @application_fields ~w[position company_name recruiter_name description benefits cover_letter job_posting_url budget_min budget_max start_date fit position_type]
@@ -258,12 +260,19 @@ defmodule TrackMyJobExWeb.MCP.Tools do
 
   ## Reference data
 
-  @doc "Returns the authenticated account's identity."
+  @doc "Returns the authenticated account's identity and saved shared profile fields."
   def account_get(_params, session) do
     scope = scope(session)
+    config = UserConfig.get_user_config(scope)
 
     reply(
-      text(%{"id" => scope.user.id, "email" => scope.user.email}),
+      text(
+        config
+        |> Map.take(UserConfigSchema.profile_fields())
+        |> Map.put(:id, scope.user.id)
+        |> Map.put(:email, config.email || scope.user.email)
+        |> Map.new(fn {key, value} -> {Atom.to_string(key), value} end)
+      ),
       session
     )
   end

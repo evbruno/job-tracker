@@ -44,6 +44,12 @@ The resume-list tool's `include_application_linked` flag defaults to `false`,
 returning only resumes not linked to an application. `true` also includes
 linked resumes; linking does not mean the content was tailored or forked.
 
+The existing read-only `account_get` tool returns the authenticated user's ID
+and effective email (User Config email when set, otherwise account email),
+plus all shared User Config profile fields: full name, headline, phone,
+location, LinkedIn, GitHub, and portfolio URLs. Unset fields are `null`;
+print CSS is not profile information and is not returned.
+
 Application tools accept, update, filter by, and return optional
 `position_type` (`direct`, `agency`, `contract`, `freelance`). Responses include
 an absolute HTTPS `application_url` generated from the configured public endpoint and
