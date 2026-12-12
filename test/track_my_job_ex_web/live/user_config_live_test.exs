@@ -9,6 +9,27 @@ defmodule TrackMyJobExWeb.UserConfigLiveTest do
   alias TrackMyJobEx.ResumesFixtures
   alias TrackMyJobEx.UserConfig
 
+  test "shows the signed-in email and current timezone as read-only account details", %{
+    conn: conn
+  } do
+    user = user_fixture()
+
+    {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/user-config")
+
+    assert has_element?(view, "#user-config-account-email", user.email)
+    assert has_element?(view, "#user-config-time-zone", "UTC (default)")
+
+    {:ok, user} =
+      TrackMyJobEx.Accounts.update_user_time_zone(
+        Scope.for_user(user),
+        "America/Los_Angeles"
+      )
+
+    {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/user-config")
+    assert has_element?(view, "#user-config-time-zone", "America/Los_Angeles")
+    refute has_element?(view, "#user-config-time-zone input")
+  end
+
   test "saves profile defaults and pre-fills a new resume", %{conn: conn} do
     user = user_fixture()
 

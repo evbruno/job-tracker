@@ -58,7 +58,7 @@
           datetime={DateTime.to_iso8601(resume.updated_at)}
           class="w-full shrink-0 whitespace-nowrap font-mono text-xs tabular-nums text-ink-muted md:w-40"
         >
-          {Formatters.format_utc_datetime(resume.updated_at)}
+          {Formatters.format_datetime(resume.updated_at, @current_scope.user.time_zone)}
         </time>
       </div>
 

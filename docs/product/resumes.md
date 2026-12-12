@@ -37,7 +37,13 @@ user's saved print CSS and the browser's Print / Save as PDF.
 Each user has an owner-scoped configuration of optional shared resume defaults:
 email, full name, headline, phone, location, LinkedIn, GitHub, and portfolio
 URLs. The resume form exposes the same shared fields; title and body belong
-only to the resume. Validate optional email and HTTP(S) URLs as above.
+only to the resume. Validate optional email and HTTP(S) URLs as above. The
+User Config page also displays the signed-in account email and current time
+zone as read-only account information; an unset time zone is shown as UTC
+(default).
+
+Resume-list creation/update timestamps use the same user time zone and display
+format as application-list timestamps, with UTC fallback.
 
 New resumes prefill these fields from User Config but remain editable. **Save**
 changes defaults only, leaving existing resumes untouched. **Save and Update

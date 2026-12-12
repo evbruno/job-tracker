@@ -8,6 +8,26 @@
     <div class="flex flex-col gap-4">
       <section class="rounded border border-rule bg-surface">
         <div class="border-b border-rule px-4 py-3">
+          <h2 class="text-sm font-semibold text-ink">Account</h2>
+        </div>
+        <dl class="grid gap-3 px-4 py-4 text-sm sm:grid-cols-2">
+          <div>
+            <dt class="text-xs text-ink-muted">Signed-in email</dt>
+            <dd id="user-config-account-email" class="mt-1 break-words text-ink">
+              {@current_scope.user.email}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs text-ink-muted">Current timezone</dt>
+            <dd id="user-config-time-zone" class="mt-1 break-words text-ink">
+              {@current_scope.user.time_zone || "UTC (default)"}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="rounded border border-rule bg-surface">
+        <div class="border-b border-rule px-4 py-3">
           <h2 class="text-sm font-semibold text-ink">Resume defaults</h2>
           <p class="mt-0.5 text-xs text-ink-muted">
             These values prefill new resumes. <strong>Save</strong>
