@@ -46,6 +46,9 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
       assert application_schema.properties.cover_letter.description =~ "Markdown source"
       assert application_schema.properties.cover_letter.description =~ "not HTML"
       assert application_update_schema.properties.cover_letter.description =~ "Markdown source"
+      assert application_schema.properties.resume_id
+      assert application_update_schema.properties.resume_id
+      assert application_update_schema.properties.clear_resume
     end
 
     test "create returns the application with the default status", %{
@@ -74,6 +77,7 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
       assert application["fit"] == "moderate"
       assert application["position_type"] == "agency"
       assert application["cover_letter"] == "## Hello\n\n**Markdown**"
+      assert application["resume"] == nil
 
       assert application["application_url"] ==
                String.trim_trailing(TrackMyJobExWeb.Endpoint.url(), "/") <>
@@ -174,6 +178,95 @@ defmodule TrackMyJobExWeb.MCP.ToolsTest do
 
       assert not failed?(result)
       assert Enum.map(result.structuredContent["application"]["tags"], & &1["id"]) == [tag.id]
+    end
+
+    test "creates and updates an application resume link", %{
+      session: session,
+      scope: scope
+    } do
+      resume = ResumesFixtures.resume_fixture(scope, %{title: "Backend resume"})
+
+      created =
+        call_tool(session, :applications_create, %{
+          "position" => "Engineer",
+          "company_name" => "Acme",
+          "resume_id" => resume.id
+        })
+
+      assert not failed?(created)
+      application = created.structuredContent["application"]
+      assert application["resume"] == %{"id" => resume.id, "title" => "Backend resume"}
+
+      changed_resume = ResumesFixtures.resume_fixture(scope, %{title: "Platform resume"})
+
+      updated =
+        call_tool(session, :applications_update, %{
+          "id" => application["id"],
+          "resume_id" => changed_resume.id
+        })
+
+      assert not failed?(updated)
+
+      assert updated.structuredContent["application"]["resume"] ==
+               %{"id" => changed_resume.id, "title" => "Platform resume"}
+
+      preserved =
+        call_tool(session, :applications_update, %{
+          "id" => application["id"],
+          "position" => "Staff Engineer"
+        })
+
+      assert not failed?(preserved)
+      assert preserved.structuredContent["application"]["resume"]["id"] == changed_resume.id
+
+      unlinked =
+        call_tool(session, :applications_update, %{
+          "id" => application["id"],
+          "clear_resume" => true
+        })
+
+      assert not failed?(unlinked)
+      assert unlinked.structuredContent["application"]["resume"] == nil
+    end
+
+    test "rejects another user's resume without changing the application", %{
+      session: session,
+      scope: scope,
+      other_scope: other_scope
+    } do
+      application = JobApplicationsFixtures.application_fixture(scope)
+      own_resume = ResumesFixtures.resume_fixture(scope)
+      other_resume = ResumesFixtures.resume_fixture(other_scope)
+
+      linked =
+        call_tool(session, :applications_update, %{
+          "id" => application.id,
+          "resume_id" => own_resume.id
+        })
+
+      assert not failed?(linked)
+
+      rejected =
+        call_tool(session, :applications_update, %{
+          "id" => application.id,
+          "resume_id" => other_resume.id,
+          "position" => "Must not be applied"
+        })
+
+      assert failed?(rejected)
+
+      persisted = TrackMyJobEx.JobApplications.get_application(scope, application.id)
+      assert persisted.position == application.position
+      assert persisted.resume_id == own_resume.id
+
+      rejected_create =
+        call_tool(session, :applications_create, %{
+          "position" => "Engineer",
+          "company_name" => "Acme",
+          "resume_id" => other_resume.id
+        })
+
+      assert failed?(rejected_create)
     end
 
     test "tag_ids [] clears linked tags", %{session: session, scope: scope} do

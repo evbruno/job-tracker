@@ -21,7 +21,7 @@ defmodule TrackMyJobExWeb.MCP.Tools do
   alias TrackMyJobEx.UserConfig
   alias TrackMyJobExWeb.MCP.Serializer
 
-  @application_fields ~w[position company_name recruiter_name description benefits cover_letter job_posting_url budget_min budget_max start_date fit position_type]
+  @application_fields ~w[position company_name recruiter_name description benefits cover_letter resume_id job_posting_url budget_min budget_max start_date fit position_type]
 
   @resume_fields ~w[title body email full_name headline phone location linkedin_url github_url portfolio_url]
 
@@ -80,7 +80,11 @@ defmodule TrackMyJobExWeb.MCP.Tools do
   """
   def applications_update(%{"id" => id} = params, session) do
     with_application(session, id, fn application ->
-      attrs = Map.take(params, @application_fields)
+      attrs =
+        params
+        |> Map.take(@application_fields)
+        |> maybe_clear_resume(params)
+
       tag_ids = replacement_tag_ids(params, application.tags)
 
       case JobApplications.update_application_with_tags(
@@ -320,6 +324,9 @@ defmodule TrackMyJobExWeb.MCP.Tools do
   defp tag_ids(params), do: params |> Map.get("tag_ids") |> List.wrap()
 
   defp new_tag_names(params), do: params |> Map.get("new_tag_names") |> List.wrap()
+
+  defp maybe_clear_resume(attrs, %{"clear_resume" => true}), do: Map.put(attrs, "resume_id", nil)
+  defp maybe_clear_resume(attrs, _params), do: attrs
 
   # A `tag_ids` list replaces the linked tags. When the argument is omitted,
   # the currently linked tags are preserved.

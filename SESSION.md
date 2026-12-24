@@ -4,18 +4,18 @@ Replace this snapshot at each handoff; do not append a session log. Git and
 pull requests retain implementation history. Promote lasting product decisions
 to `PRODUCT.md` or the relevant `docs/product/` specification.
 
-## State (2026-12-11)
+## State (2026-12-24)
 
-- **Branch:** `phase-31-account-get-profile-pr` (based on `origin/main`; the
-  earlier local navigation commit was kept out of this branch).
-- **Completed feature:** Phase 31 — existing MCP `account_get` returns ID,
-  effective email, and all shared User Config profile fields; unset fields
-  return null. Print CSS remains excluded.
-- **Verification:** `mix precommit` passed (445 tests) with isolated PostgreSQL
-  database `track_my_job_ex_test_account_profile`.
-- **Pull request:** [#17](https://github.com/evbruno/job-tracker/pull/17).
-  CI passed after opening the PR; recheck after further updates.
-- **Next action:** Review PR #17. Do not deploy without authorization.
+- **Branch:** `phase-32-mcp-application-resume-link` in the
+  `mcp-application-resume-link` worktree.
+- **Completed feature:** Phase 32 — MCP application create/update tools link
+  caller-owned resumes; application responses return the linked resume ID and
+  title, or `null`. Updates omit `resume_id` to preserve the link and set
+  `clear_resume: true` to remove it.
+- **Verification:** `mix precommit` passed (448 tests); targeted MCP tool tests
+  passed (20 tests).
+- **Next action:** Review the changes on `phase-32-mcp-application-resume-link`.
+  Do not push or deploy without authorization.
 
 ## Active blockers / decisions
 

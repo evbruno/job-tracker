@@ -55,6 +55,14 @@ Application tools accept, update, filter by, and return optional
 an absolute HTTPS `application_url` generated from the configured public endpoint and
 `/applications/:id`; callers cannot override its host.
 
+Application create and update tools accept an optional `resume_id` to link a
+resume owned by the caller. On update, omitting `resume_id` preserves the
+current link; setting `clear_resume` to `true` removes the link. A resume ID
+owned by another user is rejected. Application responses include `resume` as an
+object containing the linked resume's `id` and `title`, or `null` when no resume
+is linked. The application-resume relationship points to the live resume
+record; it does not create a copy or snapshot.
+
 Resume bodies, cover letters, and status-change notes are Markdown *source* in
 both inputs and responses, never rendered HTML. Mark applicable schema fields
 with `contentMediaType: "text/markdown"` where supported, and explicitly say
