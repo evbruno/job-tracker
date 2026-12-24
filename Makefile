@@ -2,7 +2,7 @@
 #
 #   make run                    # Phoenix server on :$(PORT)
 #   make docker-build           # image for $(PLATFORM), loaded locally
-#   make deploy                 # deploy with Kamal
+#   make deploy                 # build, push, and deploy with Kamal
 
 APP        := job-tracker
 IMAGE      ?= job-tracker
@@ -125,7 +125,7 @@ docker-push: docker-build
 # ---------------------------------------------------------------------------
 
 .PHONY: deploy
-deploy:
+deploy: docker-push
 	set -a && . .kamal/secrets && set +a && kamal deploy --version=$(TAG) --skip-push
 
 .PHONY: setup status logs
