@@ -25,6 +25,7 @@ defmodule TrackMyJobExWeb.MCP.Serializer do
       "description" => application.description,
       "benefits" => application.benefits,
       "cover_letter" => application.cover_letter,
+      "resume" => resume_summary(application.resume),
       "job_posting_url" => application.job_posting_url,
       "budget_min" => application.budget_min,
       "budget_max" => application.budget_max,
@@ -39,6 +40,11 @@ defmodule TrackMyJobExWeb.MCP.Serializer do
       "updated_at" => datetime(application.updated_at)
     }
   end
+
+  defp resume_summary(nil), do: nil
+
+  defp resume_summary(%Resume{} = resume),
+    do: %{"id" => resume.id, "title" => resume.title}
 
   @doc """
   Serializes a page of applications and its pagination metadata.

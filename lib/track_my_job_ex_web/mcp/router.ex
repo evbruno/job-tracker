@@ -119,6 +119,9 @@ defmodule TrackMyJobExWeb.MCP.Router do
     field :cover_letter, :string,
       description: "Optional cover letter as Markdown source (not HTML)."
 
+    field :resume_id, :integer,
+      description: "Optional id of a resume owned by the caller to link to this application."
+
     field :job_posting_url, :string,
       description: "Optional absolute http or https URL for the job posting."
 
@@ -153,6 +156,14 @@ defmodule TrackMyJobExWeb.MCP.Router do
 
     field :cover_letter, :string,
       description: "Cover letter as Markdown source (not HTML); blank clears it."
+
+    field :resume_id, :integer,
+      description:
+        "Resume id to link (must be owned by the caller); omit to keep the current link."
+
+    field :clear_resume, :boolean,
+      description:
+        "Set to true to remove the currently linked resume; omit or set false to keep it."
 
     field :job_posting_url, :string,
       description: "Absolute http or https URL for the job posting; blank clears it."

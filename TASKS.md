@@ -7,13 +7,21 @@ specification. `SESSION.md` records the current handoff.
 
 ## Current status
 
-- **Completed task:** Phase 31 — extended the existing MCP `account_get` tool with
-  owner-scoped User Config profile fields, effective email fallback, and
-  cross-user tests. No second tool or print CSS exposure.
-- **Verification:** `mix precommit` passed with 445 tests on an isolated
-  PostgreSQL test database (2026-12-11).
-- **Review:** PR #17 is open from `phase-31-account-get-profile-pr` to `main`,
-  excluding the unrelated local navigation commit.
+- **Completed task:** Phase 32 — added owner-scoped resume linking to MCP
+  application create/update tools and included the linked resume summary in
+  application responses.
+- **Acceptance criteria:**
+  - [x] MCP can link a caller-owned resume on application create and update.
+  - [x] Omitting `resume_id` on update preserves the existing link;
+    `clear_resume: true` removes it.
+  - [x] Applications expose the linked resume's ID and title, or `null`.
+  - [x] Attempts to link another user's resume fail without changing the
+    application.
+  - [x] MCP contract documentation and tests cover the new behavior.
+  - [x] `mix precommit` passes (448 tests).
+- **Previous completed task:** Phase 31 — extended the existing MCP `account_get`
+  tool with owner-scoped User Config profile fields, effective email fallback,
+  and cross-user tests. No second tool or print CSS exposure.
 
 ## Phase 30 — acceptance record
 
